@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="0.9.4" use-changelog="false" last-position="1146,0" last-zoom="0.85" max-obj-count="13"
+<dbmodel pgmodeler-ver="0.9.4" use-changelog="false" last-position="736,785" last-zoom="0.85" max-obj-count="13"
 	 default-schema="public" default-owner="postgres"
 	 layers="Default layer"
 	 active-layers="0"
@@ -138,7 +138,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="boolean" length="0"/>
 	</column>
 	<column name="fecha_creacion" not-null="true" default-value="now()">
-		<type name="timestamp" length="0"/>
+		<type name="timestamp" length="0" precision="0"/>
 	</column>
 	<constraint name="uq_usuarios_username" type="uq-constr" table="public.usuarios">
 		<columns names="username" ref-type="src-columns"/>
@@ -165,7 +165,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="integer" length="0"/>
 	</column>
 	<column name="fecha_corte" not-null="true" default-value="now()">
-		<type name="timestamp" length="0"/>
+		<type name="timestamp" length="0" precision="0"/>
 	</column>
 	<constraint name="uq_stock_modelo_talla" type="uq-constr" table="public.stock">
 		<columns names="id_modelo,talla" ref-type="src-columns"/>
@@ -291,7 +291,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="serial" length="0"/>
 	</column>
 	<column name="fecha" not-null="true" default-value="now()">
-		<type name="timestamp" length="0"/>
+		<type name="timestamp" length="0" precision="0"/>
 	</column>
 	<column name="tabla" not-null="true">
 		<type name="varchar" length="50"/>
@@ -387,7 +387,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="text" length="0"/>
 	</column>
 	<column name="actualizado" not-null="true" default-value="now()">
-		<type name="timestamp" length="0"/>
+		<type name="timestamp" length="0" precision="0"/>
 	</column>
 	<constraint name="ck_odoo_estado" type="ck-constr" table="public.pedidos_odoo">
 			<expression><![CDATA[estado IN ('enviado', 'error')]]></expression>
