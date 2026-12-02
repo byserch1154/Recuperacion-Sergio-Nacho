@@ -1,8 +1,4 @@
 -- permisos por rol: antes de tocar pedidos o líneas se mira la tabla permisos
--- el usuario sale de app.id_usuario (como en la auditoría)
--- si no tiene permiso o está desactivado da error y no se cambia nada
-
-
 -- devuelve error si el usuario actual no puede hacer la operación
 CREATE FUNCTION comprobar_permiso(p_operacion varchar) RETURNS void AS $$
 DECLARE
