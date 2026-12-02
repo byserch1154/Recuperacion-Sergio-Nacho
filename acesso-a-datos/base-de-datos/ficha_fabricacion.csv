@@ -1,0 +1,9 @@
+"referencia","cliente","modelo","color_cuerpo","color_franja","color_puntera","color_talon","color_suela","color_cordones","texto_suela","talla","cantidad"
+"SO003","Club Halcones","SPEAKE Pulse","Negro","Azul eléctrico","Negro","Gris","Blanco","Azul eléctrico","HALCONES",40,4
+"SO003","Club Halcones","SPEAKE Pulse","Negro","Azul eléctrico","Negro","Gris","Blanco","Azul eléctrico","HALCONES",41,6
+"SO003","Club Halcones","SPEAKE Pulse","Negro","Azul eléctrico","Negro","Gris","Blanco","Azul eléctrico","HALCONES",42,8
+"SO003","Club Halcones","SPEAKE Pulse","Negro","Azul eléctrico","Negro","Gris","Blanco","Azul eléctrico","HALCONES",43,6
+"SO005","Peña Los Linces","SPEAKE Court","Blanco","Rojo","Blanco","Rojo","Blanco","Negro","LINCES",40,3
+"SO005","Peña Los Linces","SPEAKE Court","Blanco","Rojo","Blanco","Rojo","Blanco","Negro","LINCES",42,5
+"SO005","Peña Los Linces","SPEAKE Court","Blanco","Rojo","Blanco","Rojo","Blanco","Negro","LINCES",44,4
+"SO006","Ana García","SPEAKE Aero","Gris","Verde","Gris","Verde","Blanco","Amarillo",NULL,41,1

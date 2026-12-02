@@ -55,3 +55,34 @@ FROM stock s
 JOIN modelos m ON m.id_modelo = s.id_modelo
 WHERE s.stock_disponible < 5
 ORDER BY s.stock_disponible;
+
+-- 9. Pedidos de septiembre (búsqueda por periodo)
+SELECT referencia, fecha, estado, total
+FROM pedidos
+WHERE fecha BETWEEN '2026-09-01' AND '2026-09-30'
+ORDER BY fecha;
+
+-- 10. Pares pedidos por talla (sin cancelados)
+SELECT l.talla, SUM(l.cantidad) AS pares
+FROM lineas_pedido l
+JOIN pedidos p ON p.id_pedido = l.id_pedido
+WHERE p.estado <> 'cancelado'
+GROUP BY l.talla
+ORDER BY l.talla;
+
+-- 11. Indicadores: pedidos e importe de ventas (los cancelados no cuentan)
+SELECT COUNT(*) AS pedidos, SUM(total) AS importe_ventas
+FROM pedidos
+WHERE estado <> 'cancelado';
+
+-- 12. Pares solicitados en total (sin cancelados)
+SELECT SUM(l.cantidad) AS pares
+FROM lineas_pedido l
+JOIN pedidos p ON p.id_pedido = l.id_pedido
+WHERE p.estado <> 'cancelado';
+
+-- 13. Pedidos por estado
+SELECT estado, COUNT(*) AS pedidos
+FROM pedidos
+GROUP BY estado
+ORDER BY estado;
