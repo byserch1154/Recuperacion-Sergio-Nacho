@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="0.9.4" use-changelog="false" last-position="736,785" last-zoom="0.85" max-obj-count="13"
+<dbmodel pgmodeler-ver="0.9.4" use-changelog="false" last-position="505,135" last-zoom="0.7" max-obj-count="14"
 	 default-schema="public" default-owner="postgres"
 	 layers="Default layer"
 	 active-layers="0"
@@ -19,7 +19,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="clientes" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1900" y="560"/>
+	<position x="1580" y="660"/>
 	<column name="id_cliente" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -49,7 +49,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="modelos" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2940" y="840"/>
+	<position x="2480" y="900"/>
 	<column name="id_modelo" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -79,7 +79,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="roles" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2620" y="420"/>
+	<position x="1620" y="220"/>
 	<column name="id_rol" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -97,7 +97,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="permisos" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="3000" y="380"/>
+	<position x="2000" y="220"/>
 	<column name="id_permiso" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -121,7 +121,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="usuarios" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1600" y="220"/>
+	<position x="1220" y="300"/>
 	<column name="id_usuario" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -151,7 +151,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="stock" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2420" y="1140"/>
+	<position x="1940" y="1080"/>
 	<column name="id_stock" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -184,7 +184,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="pedidos" layers="0" collapse-mode="2" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1560" y="860"/>
+	<position x="1300" y="860"/>
 	<column name="id_pedido" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -226,10 +226,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</constraint>
 </table>
 
-<table name="lineas_pedido" layers="0" collapse-mode="2" max-obj-count="15" z-value="0">
+<table name="lineas_pedido" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2040" y="900"/>
+	<position x="2000" y="640"/>
 	<column name="id_linea" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -248,26 +248,8 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="precio_unitario" not-null="true">
 		<type name="numeric" length="8" precision="2"/>
 	</column>
-	<column name="color_cuerpo">
-		<type name="varchar" length="20"/>
-	</column>
-	<column name="color_franja">
-		<type name="varchar" length="20"/>
-	</column>
-	<column name="color_puntera">
-		<type name="varchar" length="20"/>
-	</column>
-	<column name="color_talon">
-		<type name="varchar" length="20"/>
-	</column>
-	<column name="color_suela">
-		<type name="varchar" length="20"/>
-	</column>
-	<column name="color_cordones">
-		<type name="varchar" length="20"/>
-	</column>
-	<column name="texto_suela">
-		<type name="varchar" length="12"/>
+	<column name="id_personalizacion">
+		<type name="integer" length="0"/>
 	</column>
 	<constraint name="ck_lineas_cantidad" type="ck-constr" table="public.lineas_pedido">
 			<expression><![CDATA[cantidad > 0]]></expression>
@@ -286,7 +268,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="log_eventos" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2440" y="600"/>
+	<position x="1640" y="400"/>
 	<column name="id_evento" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -319,7 +301,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="colores_catalogo" layers="0" collapse-mode="2" max-obj-count="15" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="3060" y="1180"/>
+	<position x="2340" y="1160"/>
 	<column name="id_color" not-null="true">
 		<type name="serial" length="0"/>
 	</column>
@@ -370,7 +352,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="pedidos_odoo" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1700" y="1360"/>
+	<position x="1640" y="1100"/>
 	<column name="id_pedido" not-null="true">
 		<type name="integer" length="0"/>
 	</column>
@@ -394,6 +376,39 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</constraint>
 	<constraint name="pedidos_odoo_pk" type="pk-constr" table="public.pedidos_odoo">
 		<columns names="id_pedido" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="personalizaciones" layers="0" collapse-mode="2" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2460" y="460"/>
+	<column name="id_personalizacion" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="color_cuerpo" not-null="true">
+		<type name="varchar" length="20"/>
+	</column>
+	<column name="color_franja" not-null="true">
+		<type name="varchar" length="20"/>
+	</column>
+	<column name="color_puntera" not-null="true">
+		<type name="varchar" length="20"/>
+	</column>
+	<column name="color_talon" not-null="true">
+		<type name="varchar" length="20"/>
+	</column>
+	<column name="color_suela" not-null="true">
+		<type name="varchar" length="20"/>
+	</column>
+	<column name="color_cordones" not-null="true">
+		<type name="varchar" length="20"/>
+	</column>
+	<column name="texto_suela">
+		<type name="varchar" length="12"/>
+	</column>
+	<constraint name="personalizaciones_pk" type="pk-constr" table="public.personalizaciones">
+		<columns names="id_personalizacion" ref-type="src-columns"/>
 	</constraint>
 </table>
 
@@ -437,6 +452,12 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.modelos" table="public.lineas_pedido">
 	<columns names="id_modelo" ref-type="src-columns"/>
 	<columns names="id_modelo" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_lineas_personalizaciones" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.personalizaciones" table="public.lineas_pedido">
+	<columns names="id_personalizacion" ref-type="src-columns"/>
+	<columns names="id_personalizacion" ref-type="dst-columns"/>
 </constraint>
 
 <constraint name="fk_log_usuarios" type="fk-constr" comparison-type="MATCH SIMPLE"
@@ -510,5 +531,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<position x="75.4925" y="-24.9323"/>
 	</label>
 </relationship>
+
+<relationship name="rel_lineas_pedido_personalizaciones" type="relfk" layers="0"
+	 src-table="public.lineas_pedido"
+	 dst-table="public.personalizaciones" reference-fk="fk_lineas_personalizaciones"
+	 src-required="false" dst-required="false"/>
 
 </dbmodel>

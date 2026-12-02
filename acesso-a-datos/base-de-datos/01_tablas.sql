@@ -134,13 +134,7 @@ CREATE TABLE public.lineas_pedido (
 	talla integer NOT NULL,
 	cantidad integer NOT NULL,
 	precio_unitario numeric(8,2) NOT NULL,
-	color_cuerpo varchar(20),
-	color_franja varchar(20),
-	color_puntera varchar(20),
-	color_talon varchar(20),
-	color_suela varchar(20),
-	color_cordones varchar(20),
-	texto_suela varchar(12),
+	id_personalizacion integer,
 	CONSTRAINT ck_lineas_cantidad CHECK (cantidad > 0),
 	CONSTRAINT ck_lineas_talla CHECK (talla BETWEEN 38 AND 46),
 	CONSTRAINT ck_lineas_precio CHECK (precio_unitario >= 0),
@@ -206,6 +200,23 @@ CREATE TABLE public.pedidos_odoo (
 ALTER TABLE public.pedidos_odoo OWNER TO postgres;
 -- ddl-end --
 
+-- object: public.personalizaciones | type: TABLE --
+-- DROP TABLE IF EXISTS public.personalizaciones CASCADE;
+CREATE TABLE public.personalizaciones (
+	id_personalizacion serial NOT NULL,
+	color_cuerpo varchar(20) NOT NULL,
+	color_franja varchar(20) NOT NULL,
+	color_puntera varchar(20) NOT NULL,
+	color_talon varchar(20) NOT NULL,
+	color_suela varchar(20) NOT NULL,
+	color_cordones varchar(20) NOT NULL,
+	texto_suela varchar(12),
+	CONSTRAINT personalizaciones_pk PRIMARY KEY (id_personalizacion)
+);
+-- ddl-end --
+ALTER TABLE public.personalizaciones OWNER TO postgres;
+-- ddl-end --
+
 -- object: fk_permisos_roles | type: CONSTRAINT --
 -- ALTER TABLE public.permisos DROP CONSTRAINT IF EXISTS fk_permisos_roles CASCADE;
 ALTER TABLE public.permisos ADD CONSTRAINT fk_permisos_roles FOREIGN KEY (id_rol)
@@ -252,6 +263,13 @@ ON DELETE NO ACTION ON UPDATE NO ACTION;
 -- ALTER TABLE public.lineas_pedido DROP CONSTRAINT IF EXISTS fk_lineas_modelos CASCADE;
 ALTER TABLE public.lineas_pedido ADD CONSTRAINT fk_lineas_modelos FOREIGN KEY (id_modelo)
 REFERENCES public.modelos (id_modelo) MATCH SIMPLE
+ON DELETE NO ACTION ON UPDATE NO ACTION;
+-- ddl-end --
+
+-- object: fk_lineas_personalizaciones | type: CONSTRAINT --
+-- ALTER TABLE public.lineas_pedido DROP CONSTRAINT IF EXISTS fk_lineas_personalizaciones CASCADE;
+ALTER TABLE public.lineas_pedido ADD CONSTRAINT fk_lineas_personalizaciones FOREIGN KEY (id_personalizacion)
+REFERENCES public.personalizaciones (id_personalizacion) MATCH SIMPLE
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 -- ddl-end --
 

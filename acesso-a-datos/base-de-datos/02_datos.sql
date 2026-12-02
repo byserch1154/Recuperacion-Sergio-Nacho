@@ -103,26 +103,25 @@ INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitari
 (9, 5, 40, 1, 92.00),
 (10, 2, 42, 2, 109.00);
 
--- personalizados: precio + 15, y + 5 si lleva texto
+-- personalizaciones (un diseño vale para varias tallas del mismo pedido)
+INSERT INTO personalizaciones (color_cuerpo, color_franja, color_puntera, color_talon, color_suela, color_cordones, texto_suela) VALUES
+('Negro', 'Azul eléctrico', 'Negro', 'Gris', 'Blanco', 'Azul eléctrico', 'HALCONES'),
+('Blanco', 'Rojo', 'Blanco', 'Rojo', 'Blanco', 'Negro', 'LINCES'),
+('Gris', 'Verde', 'Gris', 'Verde', 'Blanco', 'Amarillo', NULL);
+
+-- lineas personalizadas: precio + 15, y + 5 si lleva texto
+INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitario, id_personalizacion) VALUES
 -- SO003
-INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitario,
-    color_cuerpo, color_franja, color_puntera, color_talon, color_suela, color_cordones, texto_suela) VALUES
-(3, 2, 40, 4, 129.00, 'Negro', 'Azul eléctrico', 'Negro', 'Gris', 'Blanco', 'Azul eléctrico', 'HALCONES'),
-(3, 2, 41, 6, 129.00, 'Negro', 'Azul eléctrico', 'Negro', 'Gris', 'Blanco', 'Azul eléctrico', 'HALCONES'),
-(3, 2, 42, 8, 129.00, 'Negro', 'Azul eléctrico', 'Negro', 'Gris', 'Blanco', 'Azul eléctrico', 'HALCONES'),
-(3, 2, 43, 6, 129.00, 'Negro', 'Azul eléctrico', 'Negro', 'Gris', 'Blanco', 'Azul eléctrico', 'HALCONES');
-
+(3, 2, 40, 4, 129.00, 1),
+(3, 2, 41, 6, 129.00, 1),
+(3, 2, 42, 8, 129.00, 1),
+(3, 2, 43, 6, 129.00, 1),
 -- SO005
-INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitario,
-    color_cuerpo, color_franja, color_puntera, color_talon, color_suela, color_cordones, texto_suela) VALUES
-(5, 1, 40, 3, 109.00, 'Blanco', 'Rojo', 'Blanco', 'Rojo', 'Blanco', 'Negro', 'LINCES'),
-(5, 1, 42, 5, 109.00, 'Blanco', 'Rojo', 'Blanco', 'Rojo', 'Blanco', 'Negro', 'LINCES'),
-(5, 1, 44, 4, 109.00, 'Blanco', 'Rojo', 'Blanco', 'Rojo', 'Blanco', 'Negro', 'LINCES');
-
+(5, 1, 40, 3, 109.00, 2),
+(5, 1, 42, 5, 109.00, 2),
+(5, 1, 44, 4, 109.00, 2),
 -- SO006
-INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitario,
-    color_cuerpo, color_franja, color_puntera, color_talon, color_suela, color_cordones) VALUES
-(6, 6, 41, 1, 120.00, 'Gris', 'Verde', 'Gris', 'Verde', 'Blanco', 'Amarillo');
+(6, 6, 41, 1, 120.00, 3);
 
 -- total de cada pedido
 UPDATE pedidos p
