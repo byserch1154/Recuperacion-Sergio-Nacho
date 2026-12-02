@@ -47,9 +47,9 @@ INSERT INTO permisos (id_rol, operacion, permitido) VALUES
 
 -- usuarios, la contraseña se guarda con bcrypt
 INSERT INTO usuarios (username, password_hash, id_rol) VALUES
-('admin',      crypt('Admin#2026',     gen_salt('bf', 10)), 1),
+('admin', crypt('Admin#2026', gen_salt('bf', 10)), 1),
 ('comercial1', crypt('Comercial#2026', gen_salt('bf', 10)), 2),
-('almacen1',   crypt('Almacen#2026',   gen_salt('bf', 10)), 3);
+('almacen1', crypt('Almacen#2026', gen_salt('bf', 10)), 3);
 
 -- los pedidos que ya estaban los ha metido el comercial
 UPDATE pedidos SET creado_por = 2;
