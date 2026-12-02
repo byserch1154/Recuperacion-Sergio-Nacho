@@ -103,13 +103,15 @@ INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitari
 (9, 5, 40, 1, 92.00),
 (10, 2, 42, 2, 109.00);
 
--- personalizaciones (un diseño vale para varias tallas del mismo pedido)
+-- personalizaciones
+-- un mismo diseño vale para varias tallas del pedido
 INSERT INTO personalizaciones (color_cuerpo, color_franja, color_puntera, color_talon, color_suela, color_cordones, texto_suela) VALUES
 ('Negro', 'Azul eléctrico', 'Negro', 'Gris', 'Blanco', 'Azul eléctrico', 'HALCONES'),
 ('Blanco', 'Rojo', 'Blanco', 'Rojo', 'Blanco', 'Negro', 'LINCES'),
 ('Gris', 'Verde', 'Gris', 'Verde', 'Blanco', 'Amarillo', NULL);
 
--- lineas personalizadas: precio + 15, y + 5 si lleva texto
+-- lineas personalizadas
+-- el precio sube 15 euros y 5 más si lleva texto
 INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitario, id_personalizacion) VALUES
 -- SO003
 (3, 2, 40, 4, 129.00, 1),

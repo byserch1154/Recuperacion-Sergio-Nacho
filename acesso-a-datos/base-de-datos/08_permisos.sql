@@ -1,5 +1,7 @@
--- permisos por rol: antes de tocar pedidos o líneas se mira la tabla permisos
--- devuelve error si el usuario actual no puede hacer la operación
+-- permisos por rol
+-- antes de tocar pedidos o líneas se mira la tabla permisos
+
+-- da error si el usuario no puede hacer la operación
 CREATE FUNCTION comprobar_permiso(p_operacion varchar) RETURNS void AS $$
 DECLARE
     v_permitido boolean;
@@ -18,7 +20,8 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- PEDIDOS (BEFORE): crear, cambiar de estado, editar o borrar
+-- pedidos
+-- salta antes de crear cambiar de estado editar o borrar
 CREATE FUNCTION permisos_pedidos() RETURNS trigger AS $$
 BEGIN
     IF TG_OP = 'INSERT' THEN
@@ -27,7 +30,7 @@ BEGIN
     END IF;
 
     IF TG_OP = 'UPDATE' THEN
-        -- el total lo cambia el trigger de las líneas, eso no se comprueba
+        -- el total lo cambia el trigger de las líneas y eso no se comprueba
         IF OLD.estado <> NEW.estado THEN
             IF NEW.estado = 'confirmado' THEN
                 PERFORM comprobar_permiso('confirmar_pedido');
@@ -54,7 +57,8 @@ BEFORE INSERT OR UPDATE OR DELETE ON pedidos
 FOR EACH ROW EXECUTE FUNCTION permisos_pedidos();
 
 
--- LÍNEAS (BEFORE): añadir una línea es crear pedido, cambiarla o borrarla es editar
+-- líneas
+-- añadir una línea es crear pedido y cambiarla o borrarla es editar
 CREATE FUNCTION permisos_lineas() RETURNS trigger AS $$
 BEGIN
     IF TG_OP = 'INSERT' THEN

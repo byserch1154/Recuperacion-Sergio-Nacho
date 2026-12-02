@@ -1,10 +1,10 @@
--- ficha de fabricación para el taller (PSP)
--- la referencia SO003, SO005... es la misma que tiene el pedido de venta en Odoo
--- para sacar el CSV: ejecutar la consulta en pgAdmin y pulsar el botón de descargar (Save results to file)
+-- ficha de fabricación para el taller de PSP
+-- la referencia del pedido es la misma que tiene el pedido de venta en Odoo
+-- el CSV se saca ejecutando la consulta en pgAdmin y pulsando el botón de descargar
 
 SELECT p.referencia, c.nombre AS cliente, m.nombre AS modelo,
        pe.color_cuerpo, pe.color_franja, pe.color_puntera, pe.color_talon,
-       pe.color_suela, pe.color_cordones, pe.texto_suela,
+       pe.color_suela, pe.color_cordones, COALESCE(pe.texto_suela, '') AS texto_suela,
        l.talla, l.cantidad
 FROM lineas_pedido l
 JOIN pedidos p ON p.id_pedido = l.id_pedido
