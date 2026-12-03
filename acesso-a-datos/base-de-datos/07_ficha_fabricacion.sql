@@ -1,6 +1,4 @@
--- ficha de fabricación para el taller de PSP
--- la referencia del pedido es la misma que tiene el pedido de venta en Odoo
--- el CSV se saca ejecutando la consulta en pgAdmin y pulsando el botón de descargar
+-- ficha de fabricación para el taller
 
 SELECT p.referencia, c.nombre AS cliente, m.nombre AS modelo,
        pe.color_cuerpo, pe.color_franja, pe.color_puntera, pe.color_talon,

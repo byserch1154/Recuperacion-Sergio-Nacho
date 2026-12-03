@@ -1,10 +1,7 @@
--- triggers del total del pedido el stock y la auditoría
--- antes de trabajar hay que decir qué usuario somos con SET app.id_usuario
+-- antes hay que indicar el usuario con SET app.id_usuario
 
 
--- 1 total del pedido
--- salta después de cambiar lineas_pedido y actualiza el total en pedidos
--- el total se calcula entero con SUM y así nunca se suma dos veces
+-- total del pedido
 
 CREATE FUNCTION recalcular_total() RETURNS trigger AS $$
 DECLARE
@@ -31,11 +28,7 @@ AFTER INSERT OR UPDATE OR DELETE ON lineas_pedido
 FOR EACH ROW EXECUTE FUNCTION recalcular_total();
 
 
--- 2 stock
--- salta antes de cambiar el estado de un pedido y modifica stock
--- al confirmar resta los pares de cada línea
--- al cancelar un pedido confirmado los devuelve
--- si no hay stock suficiente da error y no se cambia nada
+-- stock se resta al confirmar y se devuelve al cancelar
 
 CREATE FUNCTION mover_stock() RETURNS trigger AS $$
 DECLARE
@@ -75,10 +68,7 @@ BEFORE UPDATE OF estado ON pedidos
 FOR EACH ROW EXECUTE FUNCTION mover_stock();
 
 
--- 3 auditoría
--- saltan después de cambiar pedidos o lineas_pedido y solo escriben en log_eventos
--- el usuario sale de app.id_usuario y si no se ha puesto da error
--- va dentro de la misma transacción y si hay ROLLBACK el log también se deshace
+-- auditoría
 
 CREATE FUNCTION usuario_actual() RETURNS integer AS $$
 DECLARE
@@ -106,7 +96,6 @@ BEGIN
     END IF;
 
     IF TG_OP = 'UPDATE' THEN
-        -- solo se apunta si cambia el estado o el total
         IF OLD.estado <> NEW.estado THEN
             v_resumen := 'estado: ' || OLD.estado || ' -> ' || NEW.estado;
         ELSIF OLD.total <> NEW.total THEN
@@ -160,9 +149,7 @@ AFTER INSERT OR UPDATE OR DELETE ON lineas_pedido
 FOR EACH ROW EXECUTE FUNCTION auditar_lineas();
 
 
--- 4 solo se tocan las líneas de pedidos pendientes
--- salta antes de añadir cambiar o borrar una línea
--- si el pedido ya está confirmado el stock ya se restó y cambiar la línea lo descuadraría
+-- solo se pueden cambiar líneas de pedidos pendientes
 
 CREATE FUNCTION solo_pedidos_pendientes() RETURNS trigger AS $$
 DECLARE
