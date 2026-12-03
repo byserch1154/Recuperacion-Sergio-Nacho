@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producto | SPEAKE</title>
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body class="sf-body pagina-producto">
+    <header class="sf-header">
+      <div class="sf-header__inner">
+        <input class="sf-menu-check" type="checkbox" id="menu">
+        <a class="sf-logo" href="index.html"><img class="sf-logo__img" src="img/logo-speake.png" alt="SPEAKE"></a>
+        <nav class="sf-nav" aria-label="Navegación principal">
+          <a class="sf-nav__link" href="index.html">Inicio</a>
+          <a class="sf-nav__link" href="catalogo.html" aria-current="page">Catálogo</a>
+          <a class="sf-nav__link" href="personaliza.html">Personaliza</a>
+          <a class="sf-nav__link" href="contacto.html">Contacto</a>
+          <a class="sf-nav__link sf-nav__cta-mobile" href="catalogo.html">Explorar modelos ↗</a>
+        </nav>
+        <a class="sf-cta" href="catalogo.html">Explorar modelos <span aria-hidden="true">↗</span></a>
+        <label class="sf-menu-btn" for="menu" aria-label="Abrir menú">
+          <span class="sf-menu-btn__bar"></span>
+          <span class="sf-menu-btn__bar"></span>
+          <span class="sf-menu-btn__bar"></span>
+        </label>
+      </div>
+    </header>
+    <main>
+      <section class="detalle-producto">
+        <div class="detalle-visual">
+          <img id="foto-producto" src="img/court.jpg" alt="Modelo SPEAKE">
+          <span class="placeholder" id="placeholder-producto">S.</span>
+        </div>
+        <div class="detalle-texto">
+          <p class="etiqueta">COLECCIÓN SPEAKE / <span id="categoria">URBANO</span></p>
+          <h1 id="nombre">SPEAKE COURT</h1>
+          <div class="precio" id="precio">89 €*</div>
+          <p id="descripcion">
+            Una silueta urbana de líneas limpias, pensada para combinar con tu día a día.
+          </p>
+          <div id="bloque-colores" class="colores-catalogo" hidden>
+            <p><strong>Color</strong> <span id="color-nombre" class="color-nombre"></span></p>
+            <div
+              id="colores"
+              class="colores-lista"
+              role="radiogroup"
+              aria-label="Colores disponibles"
+            ></div>
+          </div>
+          <p><strong>Tallas orientativas</strong></p>
+          <div class="tallas" role="group" aria-label="Tallas disponibles">
+            <a href="#solicitar">38</a><a href="#solicitar">39</a><a href="#solicitar">40</a
+            ><a href="#solicitar">41</a><a href="#solicitar">42</a><a href="#solicitar">43</a
+            ><a href="#solicitar">44</a><a href="#solicitar">45</a><a href="#solicitar">46</a>
+          </div>
+          <p class="detalle-nota">
+            *Precio ilustrativo para la maqueta académica. Disponibilidad y precio final sujetos a
+            confirmación.
+          </p>
+          <div class="hero-botones">
+            <a id="boton-comprar" href="contacto.html?modelo=court" class="boton boton-azul"
+              >Comprar este color <span>→</span></a
+            >
+            <a
+              id="boton-personalizar"
+              href="personaliza.html?modelo=court"
+              class="boton boton-transparente"
+              >Personalizar a mi gusto</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="seccion" id="solicitar">
+        <div class="encabezado-seccion">
+          <div>
+            <p class="etiqueta">DISEÑO SPEAKE</p>
+            <h2>HECHAS PARA<br><span>DESTACAR.</span></h2>
+          </div>
+          <p class="catalogo-descripcion">
+            Explora también el resto de la colección y encuentra el modelo que encaja contigo.
+          </p>
+        </div>
+        <a href="catalogo.html" class="boton boton-azul">Ver todos los modelos <span>→</span></a>
+      </section>
+    </main>
+    <footer class="sf-footer">
+      <a class="sf-logo" href="index.html"><img class="sf-logo__img" src="img/logo-speake.png" alt="SPEAKE"></a>
+      <p class="sf-footer__tagline">Tu estilo. Tus reglas.</p>
+      <nav class="sf-footer__nav" aria-label="Enlaces del pie">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+        <a href="personaliza.html">Personaliza</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="#">Volver arriba ↑</a>
+      </nav>
+      <small class="sf-footer__legal"><span>© 2026 SPEAKE</span><span>Proyecto académico</span></small>
+    </footer>
+
+    <script src="js/api-speake.js"></script>
+    <script src="js/ficha-producto.js"></script>
+  </body>
+</html>

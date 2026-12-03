@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      name="description"
+      content="Elige un modelo del catálogo SPEAKE y personaliza el color de cada parte.">
+    <title>Personaliza tu modelo | SPEAKE</title>
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/api-speake.js"></script>
+    <script src="js/siluetas-zapatilla.js"></script>
+  </head>
+  <body class="sf-body pagina-personaliza">
+    <header class="sf-header">
+      <div class="sf-header__inner">
+        <input class="sf-menu-check" type="checkbox" id="menu">
+        <a class="sf-logo" href="index.html"><img class="sf-logo__img" src="img/logo-speake.png" alt="SPEAKE"></a>
+        <nav class="sf-nav" aria-label="Navegación principal">
+          <a class="sf-nav__link" href="index.html">Inicio</a>
+          <a class="sf-nav__link" href="catalogo.html">Catálogo</a>
+          <a class="sf-nav__link" href="personaliza.html" aria-current="page">Personaliza</a>
+          <a class="sf-nav__link" href="contacto.html">Contacto</a>
+          <a class="sf-nav__link sf-nav__cta-mobile" href="catalogo.html">Explorar modelos ↗</a>
+        </nav>
+        <a class="sf-cta" href="catalogo.html">Explorar modelos <span aria-hidden="true">↗</span></a>
+        <label class="sf-menu-btn" for="menu" aria-label="Abrir menú">
+          <span class="sf-menu-btn__bar"></span>
+          <span class="sf-menu-btn__bar"></span>
+          <span class="sf-menu-btn__bar"></span>
+        </label>
+      </div>
+    </header>
+    <main>
+      <section class="configurador">
+        <div class="preview" id="preview">
+          <div class="preview-zona">
+            <svg
+              id="zapa"
+              viewBox="0 0 620 290"
+              role="img"
+              aria-labelledby="zapa-titulo"
+              aria-describedby="resumen"
+            >
+              <title id="zapa-titulo">Vista lateral de la zapatilla con tu diseño</title>
+              <ellipse cx="310" cy="268" rx="270" ry="13" fill="rgba(0,0,0,.35)" />
+              <g id="capas"></g>
+              <text
+                id="t-detalle"
+                text-anchor="middle"
+                font-family="Arial, Helvetica, sans-serif"
+                font-weight="900"
+                font-size="20"
+                letter-spacing="3"
+              ></text>
+            </svg>
+            <img id="foto-modelo" class="foto-modelo" src="img/court.jpg" alt="" hidden>
+          </div>
+          <div class="vista-tabs" role="group" aria-label="Tipo de vista">
+            <button type="button" class="vista-tab" id="tab-diseno" aria-pressed="true">
+              Tu diseño
+            </button>
+            <button type="button" class="vista-tab" id="tab-foto" aria-pressed="false">
+              Foto del catálogo
+            </button>
+          </div>
+          <div class="preview-info">
+            <div class="preview-nombre">
+              <span id="preview-nombre">SPEAKE COURT</span
+              ><span class="preview-cat" id="preview-cat">URBANO</span>
+            </div>
+            <div class="preview-precio">
+              <span id="precio-total">—</span><small id="precio-nota">Precio orientativo</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="campos">
+          <p class="etiqueta">SPEAKE CUSTOM LAB</p>
+          <h1>DISEÑA TU<br><span class="txt-azul">PROPIO ESTILO.</span></h1>
+          <p>
+            Elige una zapatilla de nuestro catálogo y cambia el color de cada parte. La vista previa
+            es orientativa; el formulario enviará una solicitud, no una compra automática.
+          </p>
+
+          <form id="form-custom" action="contacto.html" method="get">
+            <fieldset class="grupo">
+              <legend>1. Elige el modelo del catálogo</legend>
+              <div class="modelos-grid" id="modelos"></div>
+            </fieldset>
+
+            <div id="partes"></div>
+
+            <div class="grupo">
+              <div class="fila">
+                <div>
+                  <label for="talla">Talla</label>
+                  <select id="talla" name="talla" required>
+                    <option value="">Selecciona</option>
+                    <option>38</option>
+                    <option>39</option>
+                    <option>40</option>
+                    <option>41</option>
+                    <option>42</option>
+                    <option>43</option>
+                    <option>44</option>
+                    <option>45</option>
+                    <option>46</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cantidad">Cantidad (pares)</label>
+                  <input
+                    id="cantidad"
+                    name="cantidad"
+                    type="number"
+                    min="1"
+                    max="500"
+                    value="1"
+                    required>
+                </div>
+              </div>
+            </div>
+
+            <div class="grupo">
+              <label for="detalle">Texto grabado en la suela (opcional, máx. 12)</label>
+              <input
+                id="detalle"
+                name="detalle"
+                type="text"
+                maxlength="12"
+                placeholder="Ej.: iniciales o dorsal"
+                autocomplete="off">
+            </div>
+
+            <input type="hidden" id="estimado" name="estimado" value="">
+
+            <div class="acciones">
+              <button class="boton boton-azul" type="submit">
+                Continuar solicitud <span>→</span>
+              </button>
+              <button class="boton-reset" type="button" id="reset">Restablecer diseño</button>
+            </div>
+            <p class="aviso">
+              El diseño pasa a la página de contacto, donde completas tus datos y, con el servidor
+              de SPEAKE en marcha, se registra como pedido pendiente. No se procesan pagos. Precio
+              ilustrativo: base del modelo + 15 € por personalización (+5 € si lleva texto).
+            </p>
+            <div class="resultado" id="resumen" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="sf-footer">
+      <a class="sf-logo" href="index.html"><img class="sf-logo__img" src="img/logo-speake.png" alt="SPEAKE"></a>
+      <p class="sf-footer__tagline">Tu estilo. Tus reglas.</p>
+      <nav class="sf-footer__nav" aria-label="Enlaces del pie">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+        <a href="personaliza.html">Personaliza</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="#">Volver arriba ↑</a>
+      </nav>
+      <small class="sf-footer__legal"><span>© 2026 SPEAKE</span><span>Proyecto académico</span></small>
+    </footer>
+
+    <script src="js/configurador-producto.js"></script>
+  </body>
+</html>
