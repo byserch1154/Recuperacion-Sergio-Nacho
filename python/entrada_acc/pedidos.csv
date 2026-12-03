@@ -1,0 +1,11 @@
+id_pedido,referencia,fecha,id_cliente,estado,tipo,total
+1,SO001,2026-09-05,1,entregado,estandar,89.00
+2,SO002,2026-09-12,3,entregado,estandar,197.00
+3,SO003,2026-09-20,2,confirmado,custom,3096.00
+4,SO004,2026-10-02,5,confirmado,estandar,99.00
+5,SO005,2026-10-08,4,confirmado,custom,1308.00
+6,SO006,2026-10-15,1,pendiente,custom,120.00
+7,SO007,2026-10-21,3,cancelado,estandar,190.00
+8,SO008,2026-10-28,2,pendiente,estandar,1335.00
+9,SO009,2026-11-03,5,pendiente,estandar,92.00
+10,SO010,2026-11-10,4,pendiente,estandar,218.00
