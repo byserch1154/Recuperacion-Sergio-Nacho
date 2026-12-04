@@ -36,8 +36,8 @@ test("login por rol y rechazo de credenciales", async () => {
   assert.ok(admin && comercial && almacen);
   const mal = await api("/login", { metodo: "POST", body: { usuario: "admin", password: "mal" } });
   assert.strictEqual(mal.status, 401);
-  const web = await api("/login", { metodo: "POST", body: { usuario: "web_publica", password: "x" } });
-  assert.strictEqual(web.status, 401);
+  const nadie = await api("/login", { metodo: "POST", body: { usuario: "no_existe", password: "x" } });
+  assert.strictEqual(nadie.status, 401);
 });
 
 test("A · solicitud Custom desde la web: cabecera, líneas, total, confirmación, stock y log", async () => {

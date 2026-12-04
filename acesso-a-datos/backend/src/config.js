@@ -45,5 +45,6 @@ module.exports = {
     timeoutMs: Number(process.env.ODOO_TIMEOUT_MS || 15000), // corte si Odoo no contesta a tiempo
   },
   // La base de datos NO se configura aquí: el driver pg lee del entorno
-  // PGHOST, PGPORT, PGDATABASE, PGUSER y PGPASSWORD (los pone el .env).
+  // PGHOST, PGPORT, PGDATABASE, PGUSER y PGPASSWORD (los pone el .env;
+  // PGPASSWORD solo si el servidor la pide).
 };

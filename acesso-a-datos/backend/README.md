@@ -30,8 +30,8 @@ done
 
 El `grep` descarta la línea `CREATE DATABASE new_database;` que lleva `01_tablas.sql`: el fichero no se
 toca. `03_consultas`, `07_ficha_fabricacion` y `09_exportar_csv` son solo consultas y no hacen falta para
-montar la base. `06_pruebas.sql` tampoco se ejecuta: son pruebas manuales que insertan datos y su
-`ROLLBACK` final no deshace nada, porque el fichero no abre transacción.
+montar la base. `06_pruebas.sql` tampoco se ejecuta: son pruebas manuales y la primera (prueba A)
+termina en `COMMIT`, así que deja un pedido confirmado y el stock descontado.
 
 Si `psql` no está en el PATH (Windows), usa la ruta completa
 (`"C:\Program Files\PostgreSQL\18\bin\psql.exe"`).
@@ -41,7 +41,7 @@ Si `psql` no está en el PATH (Windows), usa la ruta completa
 ```bash
 cd acesso-a-datos/backend
 cp .env.example .env      # en cmd: copy .env.example .env
-# editar .env: poner la contraseña de PostgreSQL en PGPASSWORD (lo demás ya vale)
+# editar .env solo si tu PostgreSQL pide contraseña (con «trust» local se deja vacía)
 npm install
 npm start
 ```
@@ -85,7 +85,7 @@ vistas: las consultas de exportación están en `src/exportaciones.js`, copiadas
 | `GET /api/modelos` · `GET /api/modelos/:codigo/stock` | público | Catálogo y existencias por talla |
 | `GET /api/colores` | público | Colores de catálogo de cada modelo (los muestra la ficha de producto) |
 | `GET /api/catalogo/opciones` · `POST /api/presupuesto` | público | Tallas, partes y paleta del configurador; precio orientativo (base + 15 de personalización + 5 de texto) |
-| `POST /api/solicitudes` | rol Web: `crear_pedido` | Cliente (por email, sin duplicar) + pedido **pendiente** + líneas, en UNA transacción |
+| `POST /api/solicitudes` | `crear_pedido` (lo firma `WEB_USUARIO`) | Cliente (por email, sin duplicar) + pedido **pendiente** + líneas, en UNA transacción |
 | `POST /api/login` · `POST /api/logout` · `GET /api/me` | – | Sesión |
 | `GET /api/pedidos?cliente&modelo&estado&desde&hasta` | `consultar_pedidos` | Botón «Buscar / Consultar» (filtros vacíos no restringen) |
 | `GET /api/pedidos/export.csv?...` | `consultar_pedidos` | CSV con exactamente las filas de la tabla |
