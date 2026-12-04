@@ -1,11 +1,3 @@
-/* =============================================================
-   Pruebas de extremo a extremo de la API (node --test)
-   Requisitos: servidor arrancado (npm start) sobre la base cargada con los
-   scripts de ../base-de-datos: 01_tablas, 02_datos, 04_usuarios, 05_triggers
-   y 08_permisos.
-   Ejecutar:   npm test
-   Cubre las pruebas A-J del enunciado de Acceso a Datos (versión web).
-============================================================= */
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -50,7 +42,7 @@ test("A · solicitud Custom desde la web: cabecera, líneas, total, confirmació
   assert.strictEqual(r.status, 201, JSON.stringify(r.datos));
   assert.strictEqual(r.datos.estado, "pendiente");
   assert.strictEqual(r.datos.tipo, "custom");
-  assert.strictEqual(r.datos.total, 5 * (109 + 15 + 5)); // base + personalización + texto
+  assert.strictEqual(r.datos.total, 5 * (109 + 15 + 5));
   const ref = r.datos.referencia;
 
   const det = await api("/pedidos/" + ref, { token: comercial });
@@ -65,12 +57,10 @@ test("A · solicitud Custom desde la web: cabecera, líneas, total, confirmació
   const aud = await api("/auditoria?limite=20", { token: admin });
   const ev = aud.datos.filas.find((e) => e.tabla === "pedidos" && e.resumen.includes("confirmado") && e.usuario === "comercial1");
   assert.ok(ev && ev.fecha, "evento de confirmación con usuario y fecha");
-  // Las altas de la web las firma el usuario de WEB_USUARIO, no hay uno técnico
   const WEB = process.env.WEB_USUARIO || "comercial1";
   const alta = aud.datos.filas.find((e) => e.tabla === "pedidos" && e.operacion === "INSERT" && e.usuario === WEB);
   assert.ok(alta, `el alta queda auditada con el usuario WEB_USUARIO (${WEB})`);
 
-  // C · cancelar un confirmado devuelve el stock
   const canc = await api(`/pedidos/${ref}/estado`, { metodo: "PATCH", token: comercial, body: { estado: "cancelado" } });
   assert.strictEqual(canc.status, 200);
   const fin = (await api("/modelos/pulse/stock")).datos.stock;
@@ -80,13 +70,13 @@ test("A · solicitud Custom desde la web: cabecera, líneas, total, confirmació
 test("B · confirmar sin stock suficiente: rechazo sin cambios parciales", async () => {
   const antes = (await api("/modelos/aero/stock")).datos.stock;
   const r = await api("/pedidos", { metodo: "POST", token: comercial, body: { id_cliente: 1, lineas: [
-    { modelo: "aero", talla: 40, cantidad: 1 }, { modelo: "aero", talla: 38, cantidad: 5 } ] } }); // talla 38 tiene 0
+    { modelo: "aero", talla: 40, cantidad: 1 }, { modelo: "aero", talla: 38, cantidad: 5 } ] } });
   assert.strictEqual(r.status, 201);
   const conf = await api(`/pedidos/${r.datos.referencia}/estado`, { metodo: "PATCH", token: comercial, body: { estado: "confirmado" } });
   assert.strictEqual(conf.status, 409);
   assert.match(conf.datos.error, /stock suficiente/i);
   const despues = (await api("/modelos/aero/stock")).datos.stock;
-  assert.deepStrictEqual(despues, antes); // ni siquiera la talla 40 se ha descontado
+  assert.deepStrictEqual(despues, antes);
   const det = await api("/pedidos/" + r.datos.referencia, { token: comercial });
   assert.strictEqual(det.datos.estado, "pendiente");
 });
@@ -112,7 +102,7 @@ test("E/F/G · consultas con filtros, sin coincidencias, limpiar y TXT al instan
   assert.strictEqual(vacio.datos.filas.length, 0);
   const limpio = await api("/pedidos?limpiar=1", { token: comercial });
   assert.strictEqual(limpio.datos.filas.length, todos.datos.filas.length);
-  assert.strictEqual(lineasTxt(), n0 + 4); // una línea por consulta, visible ya en disco
+  assert.strictEqual(lineasTxt(), n0 + 4);
   const ultimas = fs.readFileSync(TXT, "utf8").trim().split("\n").slice(-4);
   assert.match(ultimas[2], /resultado=vacio .*filas=0/);
   assert.ok(!fs.readFileSync(TXT, "utf8").includes("Admin#2026"), "el TXT no contiene contraseñas");

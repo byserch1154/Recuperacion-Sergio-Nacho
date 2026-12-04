@@ -1,22 +1,11 @@
-/* =============================================================
-   Pruebas de la integración con Odoo (node --test)
-   -------------------------------------------------------------
-   No necesitan la máquina virtual: levantan un Odoo SIMULADO que
-   responde a /jsonrpc como el de verdad, y un backend propio en el
-   puerto 3100 apuntando a él.
-   Requisitos: base cargada con ../base-de-datos (01_tablas, 02_datos,
-   04_usuarios, 05_triggers y 08_permisos).
-   Ejecutar:   npm run test:odoo
-============================================================= */
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("http");
 
-// ------------------------------------------------ Odoo simulado
 const odooFalso = { pedidos: [], clientes: [], caido: false };
 
 function responder(params) {
-  if (params.service === "common") return 7; // uid
+  if (params.service === "common") return 7;
   const [, , , modelo, metodo, args, kw] = params.args;
   const dom = Array.isArray(args[0]) ? Object.fromEntries(args[0].filter(Array.isArray).map((d) => [d[0], d[2]])) : {};
   if (modelo === "res.partner" && metodo === "search_read") {
@@ -58,7 +47,6 @@ const servidorOdoo = http.createServer((req, res) => {
   });
 });
 
-// ------------------------------------------------ backend apuntando al Odoo simulado
 let app, servidorApi, BASE;
 
 test.before(async () => {
@@ -73,7 +61,6 @@ test.before(async () => {
   BASE = "http://127.0.0.1:" + servidorApi.address().port + "/api";
 });
 
-// Pedidos confirmados durante las pruebas: al final se cancelan para devolver el stock
 const confirmados = [];
 
 test.after(async () => {
@@ -125,7 +112,7 @@ test("O2 · confirmar un pedido web lo crea y confirma en Odoo", async () => {
   assert.ok(so, "pedido de venta con Referencia del cliente = " + ref);
   assert.strictEqual(so.state, "sale");
   assert.strictEqual(so.order_line.length, 2);
-  assert.strictEqual(so.order_line[0][2].product_id, 541); // variante talla 41
+  assert.strictEqual(so.order_line[0][2].product_id, 541);
   assert.match(so.order_line[0][2].name, /SPEAKE Pulse Custom · Talla 41 · Colores: Negro/);
   assert.strictEqual(odooFalso.clientes.filter((c) => c.email === "odoo1@example.com").length, 1);
   const lista = await api("/pedidos?cliente=Odoo", { token: comercial });
@@ -168,9 +155,6 @@ test("O5 · no se envían pedidos pendientes ni lo puede hacer almacén", async 
   assert.ok(!odooFalso.pedidos.some((p) => p.client_order_ref === ref));
 });
 
-// O6: la línea solo guarda id_personalizacion, así que el nombre del color de
-// catálogo se recupera comparando sus 6 colores con los de colores_catalogo
-// del mismo modelo (ver enviarAOdoo en src/routes/gestion.js).
 test("O6 · un pedido con color de catálogo llega a Odoo como producto estándar con su color", async () => {
   const r = await api("/solicitudes", { metodo: "POST", body: {
     nombre: "Cliente Catálogo", email: "odoo-color@example.com", modelo: "pulse",
@@ -178,7 +162,7 @@ test("O6 · un pedido con color de catálogo llega a Odoo como producto estánda
   } });
   assert.strictEqual(r.status, 201, JSON.stringify(r.datos));
   assert.strictEqual(r.datos.tipo, "estandar");
-  assert.strictEqual(r.datos.total, 2 * 109); // precio base, sin los +15 de personalización
+  assert.strictEqual(r.datos.total, 2 * 109);
   const ref = r.datos.referencia;
   const conf = await api(`/pedidos/${ref}/estado`, { metodo: "PATCH", token: comercial, body: { estado: "confirmado" } });
   confirmados.push(ref);

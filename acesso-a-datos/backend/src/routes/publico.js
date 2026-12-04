@@ -1,22 +1,3 @@
-/* =============================================================
-   API PÚBLICA (la usa la web corporativa, sin login)
-     GET  /api/modelos                 catálogo con precio y tallas
-     GET  /api/modelos/:codigo/stock   disponibilidad por talla
-     GET  /api/colores                 colores de catálogo de cada modelo
-     GET  /api/catalogo/opciones       tallas, partes y paleta del configurador
-     POST /api/presupuesto             precio orientativo de un diseño
-     POST /api/solicitudes             solicitud (Custom o color de catálogo) -> pedido 'pendiente'
-   -------------------------------------------------------------
-   Recorrido de una solicitud desde la web:
-   1. La página llama a /api/modelos y /api/colores para pintar el catálogo.
-   2. El cliente elige modelo, tallas y colores en el formulario.
-   3. Al enviar, la página hace POST /api/solicitudes con todo.
-   4. Aquí se valida otra vez, se crea cliente + pedido + líneas en una sola
-      transacción firmada por el usuario configurado en WEB_USUARIO, y el
-      pedido queda en estado 'pendiente'.
-   5. Ese pedido aparece en el panel, y al confirmarlo pasa a Odoo.
-   Los tres GET no necesitan identidad: son de solo lectura.
-============================================================= */
 const express = require("express");
 const { consulta, comoUsuario } = require("../db");
 const { registrar } = require("../actividad");
@@ -30,11 +11,7 @@ const COLORES = ["Negro", "Blanco", "Azul eléctrico", "Rojo", "Verde", "Amarill
 const TALLAS = [38, 39, 40, 41, 42, 43, 44, 45, 46];
 const TIPOS_CLIENTE = ["particular", "club", "equipo"];
 
-// Las altas de la web las firma un usuario real de la base, el que se indique
-// en WEB_USUARIO (.env). Tiene que ser Comercial o Administrador, porque los
-// triggers le exigen el permiso 'crear_pedido'. Se guarda en memoria para no
-// consultarlo en cada solicitud.
-let idWeb = null; // id del usuario que firma las altas de la web
+let idWeb = null;
 async function usuarioWeb() {
   if (idWeb) return idWeb;
   const r = await consulta("SELECT id_usuario FROM usuarios WHERE username = $1 AND activo", [cfg.webUsuario]);
@@ -43,9 +20,6 @@ async function usuarioWeb() {
   return idWeb;
 }
 
-// Catálogo para la web: modelos con precio y stock total, más las tallas y
-// los recargos, que son datos de presentación. El precio real de cada línea
-// se calcula al crear el pedido.
 router.get("/modelos", async (req, res) => {
   try {
     const r = await consulta(
@@ -60,8 +34,6 @@ router.get("/modelos", async (req, res) => {
   }
 });
 
-// Stock por talla de un modelo concreto: lo usa la ficha de producto para
-// desactivar tallas agotadas. Si el código no existe, 404.
 router.get("/modelos/:codigo/stock", async (req, res) => {
   try {
     const r = await consulta(
@@ -76,9 +48,6 @@ router.get("/modelos/:codigo/stock", async (req, res) => {
   }
 });
 
-// Colores de catálogo agrupados por modelo, para el desplegable de la ficha.
-// Son 18 filas cargadas aparte (no vienen en los scripts de base-de-datos).
-// Si la tabla no existe o está vacía se devuelve vacío en vez de romper la web.
 router.get("/colores", async (req, res) => {
   try {
     const r = await consulta(
@@ -98,9 +67,6 @@ router.get("/colores", async (req, res) => {
   }
 });
 
-/* Opciones del configurador (personaliza.html) y del formulario de contacto:
-   tallas, partes personalizables y paleta de colores. Son datos fijos de
-   presentación, así que no hace falta consultar la base. */
 router.get("/catalogo/opciones", (req, res) => {
   res.json({
     tallas: TALLAS,
@@ -117,10 +83,6 @@ router.get("/catalogo/opciones", (req, res) => {
   });
 });
 
-/* Presupuesto orientativo del configurador. Usa la misma regla que el alta
-   del pedido: precio base del modelo + 15 € si el diseño es personalizado
-   + 5 € si lleva texto en la suela. No guarda nada: el precio real de cada
-   línea se vuelve a calcular al crear el pedido. */
 router.post("/presupuesto", async (req, res) => {
   try {
     const b = req.body || {};
@@ -147,9 +109,6 @@ router.post("/presupuesto", async (req, res) => {
   }
 });
 
-/* Validación en el servidor (la del navegador se puede saltar).
-   Las reglas definitivas (tallas 38-46, colores, cantidad > 0...) están
-   además en PostgreSQL como DOMAIN y CHECK. */
 function validarSolicitud(b) {
   const errores = [];
   const nombre = String(b.nombre || "").trim();
@@ -162,7 +121,6 @@ function validarSolicitud(b) {
 
   let tallas = Array.isArray(b.tallas) ? b.tallas : [];
   tallas = tallas.map((t) => ({ talla: Number(t.talla), cantidad: Number(t.cantidad) }));
-  // Las cantidades tienen que ser números enteros y no negativos (nada de 2,5 pares)
   for (const t of tallas) {
     if (!Number.isInteger(t.cantidad) || t.cantidad < 0) errores.push(`Cantidad no válida en talla ${t.talla}.`);
   }
@@ -187,35 +145,23 @@ function validarSolicitud(b) {
   const texto = String(b.texto_suela || "").trim().toUpperCase();
   if (texto.length > 12) errores.push("El texto de la suela admite 12 caracteres.");
   if (texto && !colores) errores.push("El texto en la suela solo está disponible en diseños personalizados.");
-  // Color de catálogo (solo si no es personalizado). Que exista y sea del modelo lo comprueba la BD.
   const colorCatalogo = colores ? null : String(b.color_catalogo || "").trim() || null;
 
   if (errores.length) throw errorPublico(errores.join(" "));
   return { nombre, email, telefono: String(b.telefono || "").trim(), tipo, modelo, tallas, colores, colorCatalogo, texto: texto || null };
 }
 
-/* Alta de una solicitud desde la web. Todo va en UNA transacción de la base:
-   1. validarSolicitud() comprueba los datos antes de tocar nada.
-   2. Se comprueba que el modelo existe.
-   3. El cliente se busca por email (es UNIQUE) y, si no está, se crea.
-   4. Los colores van a personalizaciones y la cabecera guarda su tipo.
-   5. Se inserta una línea por talla con el precio ya calculado, y el total lo
-      recalcula el trigger de la base a partir de esas líneas.
-   6. Al final se apunta en el TXT de actividad, también si ha fallado.
-   Si algo falla, el ROLLBACK de comoUsuario() no deja ni cliente ni pedido. */
 router.post("/solicitudes", async (req, res) => {
   let datos;
   try {
     datos = validarSolicitud(req.body || {});
     const id = await usuarioWeb();
-    // UNA transacción: cliente + pedido + líneas. Si una línea falla no queda nada.
     const pedido = await comoUsuario(id, async (db) => {
       const m = await db.query("SELECT id_modelo, precio_base::float AS precio_base FROM modelos WHERE codigo = $1", [datos.modelo]);
       if (!m.rows.length) throw errorPublico("El modelo elegido no existe en el catálogo.");
       const idModelo = m.rows[0].id_modelo;
       const precioBase = m.rows[0].precio_base;
 
-      // Cliente por email: su email es UNIQUE, así que se busca antes de crear
       const buscado = await db.query("SELECT id_cliente FROM clientes WHERE email = $1", [datos.email]);
       const idCliente = buscado.rows.length
         ? buscado.rows[0].id_cliente
@@ -223,9 +169,6 @@ router.post("/solicitudes", async (req, res) => {
             "INSERT INTO clientes (nombre, email, telefono, tipo) VALUES ($1,$2,$3,$4) RETURNING id_cliente",
             [datos.nombre, datos.email, datos.telefono || null, datos.tipo])).rows[0].id_cliente;
 
-      // Colores en personalizaciones. Sirve para los elegidos a mano y para un
-      // color de catálogo (se copian los suyos), porque la línea solo guarda
-      // el id de la personalización.
       let colores = datos.colores;
       if (!colores && datos.colorCatalogo) {
         const col = await db.query(
@@ -246,9 +189,6 @@ router.post("/solicitudes", async (req, res) => {
         idPersonalizacion = per.rows[0].id_personalizacion;
       }
 
-      // El precio se calcula aquí: este esquema no tiene trigger de precio.
-      // Base + 15 si el diseño es personalizado + 5 por texto en la suela.
-      // Un color de catálogo NO es personalización: no lleva recargo.
       const esPersonalizado = Boolean(datos.colores);
       const precio = precioBase + (esPersonalizado ? 15 : 0) + (datos.texto ? 5 : 0);
       const p = await db.query(
@@ -260,7 +200,6 @@ router.post("/solicitudes", async (req, res) => {
            VALUES ($1, $2, $3, $4, $5, $6)`,
           [p.rows[0].id_pedido, idModelo, t.talla, t.cantidad, precio, idPersonalizacion]);
       }
-      // El total lo recalcula el trigger de la base al insertar las líneas
       const tot = await db.query("SELECT referencia, total::float, tipo, estado FROM pedidos WHERE id_pedido = $1", [p.rows[0].id_pedido]);
       return tot.rows[0];
     });

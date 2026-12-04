@@ -1,32 +1,15 @@
-/* Siluetas SVG de los 6 modelos SPEAKE (vista lateral, puntera a la izquierda
-   como en las fotos del catálogo; viewBox 620x290).
-
-   Cada modelo tiene una lista de capas que se dibujan en orden:
-     { p: "cuerpo" | "franja" | "puntera" | "talon" | "suela" | "acento", d }
-         -> se rellena con el color elegido para esa parte
-     { p: "cordones" }          -> momento en que se dibujan los cordones (lazos)
-     { p: "fijo", d, fill }     -> detalle de color fijo (forro, agujeros de la suela...)
-     { p: "linea", d }          -> costuras y trazos decorativos
-
-   lazos: cada tramo de cordón es una línea desde (x + a) hasta (x + b),
-   repetida n veces avanzando dx, dy.
-   textoY: altura del texto grabado en la suela. */
 (function () {
-  // Rectángulo con extremos redondos (cámaras de aire)
   const pastilla = (x, y, w, h) => {
     const r = h / 2;
     return `M${x + r} ${y} h${w - h} a${r} ${r} 0 0 1 0 ${h} h${h - w} a${r} ${r} 0 0 1 0 ${-h} Z`;
   };
 
-  // Elipse (huecos de la mediasuela)
   const elipse = (cx, cy, rx, ry) =>
     `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`;
 
   const FORRO = "#0b0e14";
 
-  /* ---------- Formas comunes ---------- */
 
-  // Zapatilla baja (court, street): puntera redonda, lengüeta y cuello bajo
   const BAJA =
     "M36 212 C22 192 40 172 86 168 C140 162 190 150 228 140 L316 98 " +
     "C324 86 340 82 350 88 C378 108 418 118 456 116 C492 114 512 98 536 94 " +
@@ -38,7 +21,6 @@
     "M494 212 C486 168 494 126 516 98 C524 96 530 94 536 94 " +
     "C566 90 580 104 584 130 C590 160 590 190 588 212 Z";
 
-  // Running (pulse, retro, aero): puntera más afilada y talón algo más alto
   const RUNNING =
     "M36 214 C20 196 36 176 80 172 C140 166 196 154 236 136 L322 90 " +
     "C330 78 346 74 356 80 C384 102 424 110 458 106 C494 102 516 82 540 78 " +
@@ -55,7 +37,6 @@
   const lazos = (x0, y0, n, dx, dy) => [{ x0, y0, n, dx, dy, a: [-8, -8], b: [10, 6] }];
 
   window.SPEAKE_FORMAS = {
-    /* COURT · baloncesto clásico bajo, piel blanca, suela de copa y pestaña azul */
     court: {
       textoY: 246,
       lazos: lazos(240, 150, 5, 18, -10),
@@ -93,7 +74,6 @@
       ],
     },
 
-    /* PULSE · running con cámaras de aire visibles y refuerzos en forma de ola */
     pulse: {
       textoY: 252,
       lazos: lazos(248, 144, 5, 18, -11),
@@ -134,7 +114,6 @@
       ],
     },
 
-    /* HIGH · bota de baloncesto con cuello alto, guardabarros y talón negros */
     high: {
       textoY: 246,
       lazos: lazos(236, 140, 7, 12, -14),
@@ -177,7 +156,6 @@
       ],
     },
 
-    /* RETRO · running de los 90 con capas de ante y malla y mediasuela robusta */
     retro: {
       textoY: 236,
       lazos: lazos(248, 144, 5, 18, -11),
@@ -213,7 +191,6 @@
       ],
     },
 
-    /* STREET · skate de ante con suela vulcanizada plana y gruesa */
     street: {
       textoY: 244,
       lazos: lazos(240, 150, 5, 18, -10),
@@ -244,7 +221,6 @@
       ],
     },
 
-    /* AERO · running de punto con mediasuela esculpida y huecos laterales */
     aero: {
       textoY: 252,
       lazos: lazos(248, 144, 5, 18, -11),

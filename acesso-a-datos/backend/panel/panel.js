@@ -1,16 +1,3 @@
-/* =============================================================
-   Panel de gestión SPEAKE (JavaScript del navegador)
-   Este fichero lo carga /gestion/ y no habla con PostgreSQL: solo habla
-   con la API del backend mediante fetch("/api/..."). Cada función de aquí
-   tiene su ruta equivalente en src/routes/gestion.js, que es quien consulta
-   la base de datos.
-   Recorrido típico: entrar -> buscar -> abrir un pedido -> cambiar estado
-   (y, si toca, enviar a Odoo) -> exportar CSV o indicadores.
-   · Mostrar u ocultar botones según el rol es solo COMODIDAD: la API y
-     PostgreSQL vuelven a comprobar el permiso en cada operación.
-   · Todo el texto se inserta con textContent (sin innerHTML con datos)
-     para evitar inyección de HTML.
-============================================================= */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -19,26 +6,18 @@
   const PARTES = [["cuerpo", "Cuerpo"], ["franja", "Franja"], ["puntera", "Puntera"], ["talon", "Talón"], ["suela", "Suela"], ["cordones", "Cordones"]];
   const euros = (n) => Number(n || 0).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
 
-  // Token de la sesión. Se guarda en sessionStorage para que sobreviva a un
-  // F5 dentro de la misma pestaña, y se borra al cerrar la pestaña.
   let token = null;
-  try { token = sessionStorage.getItem("speake_token"); } catch (_) { /* sin storage */ }
+  try { token = sessionStorage.getItem("speake_token"); } catch (_) {  }
   let permisos = {};
   let pedidoAbierto = null;
   let odooActivo = false;
 
-  // -------------------------------------------------- utilidades
   function mensaje(texto, tipo) {
     const m = $("msg");
     m.textContent = texto || "";
     m.className = "msg global " + (tipo || "");
   }
 
-  /* Todas las llamadas al backend pasan por aquí.
-     Hace tres cosas: añade el token en la cabecera Authorization, avisa si
-     el servidor responde 401 (sesión caducada, vuelve al login) y convierte
-     la respuesta en objeto JSON o en texto. Si el servidor contesta con
-     error, lanza un Error con el mensaje que ha mandado el backend. */
   async function api(ruta, opciones = {}) {
     const cab = { "Content-Type": "application/json" };
     if (token) cab.Authorization = "Bearer " + token;
@@ -73,9 +52,6 @@
     }
   }
 
-  // Enseña u oculta botones y bloques según los permisos del rol.
-  // Es solo comodidad visual: si alguien los fuerza, la API y PostgreSQL
-  // rechazan igualmente la operación.
   function aplicarPermisos() {
     document.querySelectorAll("[data-permiso]").forEach((el) => {
       el.hidden = !permisos[el.dataset.permiso];
@@ -85,9 +61,6 @@
     });
   }
 
-  // -------------------------------------------------- sesión
-  // Login: manda usuario y contraseña a /api/login, guarda el token que
-  // devuelve el servidor y arranca la aplicación con los permisos del rol.
   async function entrar(e) {
     e.preventDefault();
     $("login-msg").textContent = "";
@@ -102,8 +75,6 @@
     }
   }
 
-  // Salir: avisa al servidor (borra el token del mapa de sesiones), borra el
-  // token del navegador y vuelve a la pantalla de login.
   function salir(caducada) {
     if (token && !caducada) api("/logout", { method: "POST" }).catch(() => {});
     token = null;
@@ -114,8 +85,6 @@
     if (caducada) $("login-msg").textContent = "La sesión ha caducado. Vuelve a entrar.";
   }
 
-  // Pinta la aplicación ya logueada: nombre y rol, botones permitidos,
-  // primera carga de la tabla de pedidos y comprobación del estado de Odoo.
   async function iniciarApp(info) {
     permisos = info.permisos || {};
     $("quien").textContent = info.usuario + " · " + info.rol;
@@ -130,8 +99,6 @@
     else mensaje("Tu rol no tiene permiso para consultar pedidos.", "err");
   }
 
-  // Pregunta a la API si Odoo está configurado y si responde ahora mismo.
-  // Solo es informativo: el envío real ocurre al confirmar un pedido.
   async function comprobarOdoo() {
     try {
       const o = await api("/odoo/estado");
@@ -146,7 +113,6 @@
     }
   }
 
-  // -------------------------------------------------- pestañas
   function cambiarTab(nombre) {
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === nombre));
     document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== "tab-" + nombre; });
@@ -156,7 +122,6 @@
     if (nombre === "nuevo") cargarClientes();
   }
 
-  // -------------------------------------------------- catálogo
   let modelos = [];
   async function cargarCatalogo() {
     const r = await api("/modelos");
@@ -168,18 +133,14 @@
     });
   }
 
-  // -------------------------------------------------- pedidos
   function filtros() {
     return { cliente: $("f-cliente").value.trim(), modelo: $("f-modelo").value, estado: $("f-estado").value, desde: $("f-desde").value, hasta: $("f-hasta").value };
   }
   const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
 
-  /* Buscar pedidos: manda los filtros a /api/pedidos y pinta las filas.
-     Antes de pedir nada se vacía la tabla, para no enseñar datos viejos
-     mientras llega la respuesta. Cada fila es clicable y abre el detalle. */
   async function buscar(limpiar) {
     const tbody = $("tabla-pedidos").querySelector("tbody");
-    vaciar(tbody, 8, "Consultando…"); // nunca se muestran datos antiguos
+    vaciar(tbody, 8, "Consultando…");
     $("info-pedidos").textContent = "";
     try {
       const f = filtros();
@@ -210,16 +171,11 @@
     }
   }
 
-  // Odoo: "S00012", "error" o "—" si aún no se ha enviado
   function textoOdoo(o) {
     if (!o) return "—";
     return o.estado === "enviado" ? o.pedido_odoo : "error";
   }
 
-  /* Abre el detalle de un pedido: cabecera, líneas, estado en Odoo y qué
-     transiciones de estado se pueden pulsar. Esas transiciones se calculan
-     aquí para no ofrecer botones inválidos, pero la base de datos las vuelve
-     a comprobar (el trigger t3 mueve el stock al confirmar o cancelar). */
   async function abrirPedido(ref) {
     try {
       const p = await api("/pedidos/" + encodeURIComponent(ref));
@@ -240,7 +196,6 @@
         : o.estado === "enviado" ? "Odoo: pedido de venta " + o.pedido_odoo + " (" + o.mensaje + ")."
         : "Odoo: no se pudo enviar · " + o.mensaje;
       $("d-odoo-btn").hidden = !(odooActivo && ["confirmado", "entregado"].includes(p.estado) && !(o && o.estado === "enviado"));
-      // Solo se ofrecen las transiciones válidas (la BD también las valida)
       const validas = { pendiente: ["confirmado", "cancelado"], confirmado: ["entregado", "cancelado"] }[p.estado] || [];
       document.querySelectorAll("#detalle [data-estado]").forEach((b) => { b.disabled = !validas.includes(b.dataset.estado); });
       $("detalle").hidden = false;
@@ -248,8 +203,6 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
-  // Cambiar estado: PATCH /api/pedidos/:ref/estado. Si el estado nuevo es
-  // "confirmado", el backend aprovecha para crear el pedido en Odoo.
   async function cambiarEstado(estado) {
     if (!pedidoAbierto) return;
     try {
@@ -265,7 +218,6 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
-  // Reenvío manual a Odoo, para cuando la máquina de Odoo estaba apagada
   async function reenviarOdoo() {
     if (!pedidoAbierto) return;
     try {
@@ -276,9 +228,6 @@
     buscar(false);
   }
 
-  /* Descargar CSV: aquí no se usa api() porque la respuesta es un fichero y
-     no JSON. Se pide con el mismo token, se convierte en blob y se fuerza
-     la descarga con un enlace temporal. Los filtros son los de la tabla. */
   async function descargarCsv() {
     try {
       const resp = await fetch("/api/pedidos/export.csv?" + qs(filtros()), { headers: { Authorization: "Bearer " + token } });
@@ -293,7 +242,6 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
-  // Exportación grande: los siete CSV del contrato de datos de una vez
   async function exportarContrato() {
     try {
       const r = await api("/exportar-contrato", { method: "POST" });
@@ -301,7 +249,6 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
-  // -------------------------------------------------- nuevo pedido
   async function cargarClientes() {
     try {
       const r = await api("/clientes");
@@ -348,8 +295,6 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
-  // -------------------------------------------------- indicadores
-  // Indicadores: totales, reparto por modelo y barras por talla
   async function cargarIndicadores() {
     try {
       const r = await api("/indicadores");
@@ -392,9 +337,6 @@
     } catch (err) { vaciar(tb, 3); mensaje(err.message, "err"); }
   }
 
-  // -------------------------------------------------- auditoría
-  // Auditoría: lo que PostgreSQL ha apuntado en log_eventos (solo cambios
-  // confirmados), al contrario que el TXT, que también guarda los rechazos
   async function cargarAuditoria() {
     const tb = $("t-auditoria").querySelector("tbody");
     try {
@@ -411,7 +353,6 @@
     } catch (err) { vaciar(tb, 7); mensaje(err.message, "err"); }
   }
 
-  // -------------------------------------------------- usuarios
   async function cargarUsuarios() {
     const tb = $("t-usuarios").querySelector("tbody");
     try {
@@ -462,7 +403,6 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
-  // -------------------------------------------------- eventos
   $("form-login").addEventListener("submit", entrar);
   $("btn-logout").addEventListener("click", () => salir(false));
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => cambiarTab(b.dataset.tab)));
@@ -482,8 +422,5 @@
   $("form-usuario").addEventListener("submit", crearUsuario);
   construirNuevo();
 
-  // Al cargar la página: si había un token guardado en esta pestaña se
-  // pregunta /api/me; si el servidor lo acepta se entra directo, y si no
-  // (caducado, servidor reiniciado) se vuelve al login.
   if (token) api("/me").then((r) => iniciarApp(r)).catch(() => salir(false));
 })();

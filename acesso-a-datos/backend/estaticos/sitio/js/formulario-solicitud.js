@@ -1,6 +1,3 @@
-/* Formulario de contacto y solicitud.
-   Las tallas y los colores de catálogo vienen de la API; la validación de
-   negocio y el precio final los pone la base de datos al crear el pedido. */
 const $ = (id) => document.getElementById(id);
 const PARTES = [
   ["cuerpo", "Cuerpo"],
@@ -17,7 +14,6 @@ const conServidor = location.protocol.startsWith("http");
 let colores = null;
 let catalogoColores = {};
 
-/* ---------- Tallas ---------- */
 function construirTallas(tallas) {
   const contenedor = $("tallas");
   contenedor.replaceChildren();
@@ -50,7 +46,6 @@ $("tallas").addEventListener("input", () => {
   $("total-pares").textContent = "Total: " + totalPares() + " pares";
 });
 
-/* ---------- Datos que llegan desde personaliza.html (GET) ---------- */
 function leerParametros() {
   const modelo = params.get("modelo");
   if (!modelo) return;
@@ -82,7 +77,6 @@ function leerParametros() {
   }
 }
 
-/* ---------- Colores de catálogo (GET /colores) ---------- */
 function pintarSelectorColor() {
   const lista = catalogoColores[$("modelo").value] || [];
   const selector = $("color-catalogo");
@@ -95,7 +89,6 @@ function pintarSelectorColor() {
     selector.appendChild(opcion);
   }
   if (lista.some((color) => color.codigo === anterior)) selector.value = anterior;
-  // Un diseño personalizado ya trae sus propios colores
   $("bloque-color").hidden = colores !== null || !lista.length;
 }
 
@@ -164,10 +157,8 @@ $("form-contacto").addEventListener("submit", async function (evento) {
 
 $("modelo").addEventListener("change", pintarSelectorColor);
 
-/* ---------- Arranque ---------- */
 (async function arrancar() {
   if (!conServidor) {
-    // Sin servidor no hay API: se dejan las tallas para poder ver el formulario.
     construirTallas(Array.from({ length: 9 }, (_, i) => 38 + i));
     return;
   }

@@ -1,5 +1,3 @@
-/* Ficha de producto. Los textos y las fotos son de la web; el precio y los
-   colores de catálogo vienen de la API. */
 const MODELOS = {
   court: {
     nombre: "SPEAKE COURT",
@@ -72,7 +70,6 @@ function elegirColor(color) {
   document.querySelectorAll("#colores button").forEach((boton) => {
     boton.setAttribute("aria-checked", boton.dataset.codigo === color.codigo);
   });
-  // Cada combinación tiene su foto (img/colores/<codigo>.jpg)
   foto.src = "img/colores/" + color.codigo + ".jpg";
   foto.alt = modelo.nombre + " en " + color.nombre;
   comprar.href = "contacto.html?modelo=" + clave + "&color=" + encodeURIComponent(color.codigo);
@@ -95,7 +92,6 @@ function muestra(color) {
   return boton;
 }
 
-/* ---------- Precio y colores desde la API ---------- */
 async function cargarDatos() {
   const catalogo = await apiSpeake.pedir("/modelos");
   const encontrado = catalogo.modelos.find((item) => item.codigo === clave);

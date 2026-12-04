@@ -1,7 +1,3 @@
-/* Configurador de personaliza.html.
-   Los modelos, los colores, las tallas y las partes vienen de la API, y el
-   precio lo calcula el servidor con la función de la base (POST /presupuesto).
-   Aquí solo queda presentación: la paleta de colores a hex y el dibujo SVG. */
 const COLORES_HEX = {
   Negro: "#171a20",
   Blanco: "#f5f7fa",
@@ -13,7 +9,6 @@ const COLORES_HEX = {
   Gris: "#8d94a3",
 };
 
-/* El acento es un detalle del dibujo: no se guarda en la base ni viaja al pedido. */
 const PARTE_ACENTO = { clave: "acento", etiqueta: "Acentos y detalles" };
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +28,6 @@ let modelos = {};
 let pedidoPendiente = null;
 let resumenBase = "";
 
-/* ---------- Construcción del formulario ---------- */
 function construirModelos() {
   const contenedor = $("modelos");
   contenedor.replaceChildren();
@@ -87,7 +81,6 @@ function construirPartes() {
   });
 }
 
-/* ---------- Dibujo ---------- */
 function dibujarForma(clave) {
   const forma = window.SPEAKE_FORMAS[clave];
   const contenedor = $("capas");
@@ -140,7 +133,6 @@ const valor = (parte) => {
   return elegido ? elegido.value : opciones.colores[0];
 };
 
-/* ---------- Precio y resumen ---------- */
 function pintarPrecio(datos) {
   const cantidad = Number($("cantidad").value) || 1;
   $("precio-total").textContent = euros(datos.total);
@@ -227,7 +219,6 @@ function verFoto(si) {
   $("tab-diseno").setAttribute("aria-pressed", !si);
 }
 
-/* ---------- Arranque ---------- */
 async function arrancar() {
   const [listaOpciones, catalogo, colores] = await Promise.all([
     apiSpeake.pedir("/catalogo/opciones"),

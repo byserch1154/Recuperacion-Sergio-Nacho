@@ -1,5 +1,3 @@
-// Cliente de la API para la web. Único sitio donde se escribe fetch:
-// aquí viven la URL base y el formato de error.
 (function () {
   "use strict";
   const BASE = window.SPEAKE_API || "/api";

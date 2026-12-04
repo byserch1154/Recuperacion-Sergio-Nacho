@@ -1,22 +1,3 @@
-/* =============================================================
-   API DE GESTIÓN (panel interno, requiere login)
-   Todas las operaciones se ejecutan con comoUsuario(): la BD conoce al
-   usuario autenticado, comprueba su permiso y lo apunta en log_eventos.
-   -------------------------------------------------------------
-   El orden de las rutas de este fichero importa: /login se declara ANTES
-   de router.use(auth.requiereSesion), porque si no pediría token para
-   entrar. A partir de esa línea, todo lo demás exige sesión.
-
-   Recorrido del panel de punta a punta:
-   1. POST /login comprueba credenciales en PostgreSQL y devuelve un token.
-   2. Cada llamada siguiente lleva ese token en Authorization: Bearer.
-   3. Las consultas son SQL sobre las tablas del esquema (clientes, pedidos,
-      lineas_pedido, personalizaciones, log_eventos...).
-   4. Los cambios (estado, alta de pedido, usuarios) van dentro de una
-      transacción; si algo falla no queda nada a medias.
-   5. Al confirmar un pedido se intenta crear en Odoo sin bloquear el
-      resultado local: si Odoo falla, el pedido sigue confirmado en SPEAKE.
-============================================================= */
 const express = require("express");
 const { comoUsuario, consulta } = require("../db");
 const auth = require("../auth");
@@ -27,17 +8,6 @@ const odoo = require("../odoo");
 
 const router = express.Router();
 
-/* Ejecuta una operación, registra el resultado en el TXT y responde.
-   Es la pieza que usan casi todas las rutas del panel, así que conviene
-   tenerla clara:
-   1. Coge el usuario de la sesión, ya validada por requiereSesion.
-   2. Llama a comoUsuario(), que abre una transacción en PostgreSQL y
-      propaga la identidad: la base comprueba permisos y escribe auditoría.
-   3. Si sale bien, apunta el resultado en actividad_sneaker.txt.
-   4. Si sale mal, traduce el error, lo apunta también y responde.
-   El TXT se escribe DESPUÉS de COMMIT/ROLLBACK, así nunca marca como
-   "correcto" algo que la base de datos ha deshecho.
-   fn es la función que hace el trabajo real: consultar, insertar, exportar. */
 async function operar(req, res, accion, fn, { detalle, instantanea } = {}) {
   const s = req.sesion;
   try {
@@ -55,9 +25,6 @@ async function operar(req, res, accion, fn, { detalle, instantanea } = {}) {
   }
 }
 
-// ---------------------------------------------------------------- sesión
-// Login: no lleva token (todavía no hay). Devuelve token, usuario, rol y los
-// permisos del rol para que el panel sepa qué botones enseñar.
 router.post("/login", async (req, res) => {
   const { usuario, password } = req.body || {};
   try {
@@ -75,35 +42,23 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// A partir de esta línea, las rutas del panel exigen token válido.
-// Se limitan a los prefijos que existen de verdad, para que una ruta /api/
-// inexistente caiga en el 404 de server.js y no en un 401 engañoso.
-// Si falta el token o ha caducado, responde 401 y el panel vuelve al login.
 const RUTAS_PRIVADAS = ["/logout", "/me", "/pedidos", "/odoo", "/clientes",
   "/indicadores", "/stock-bajo", "/auditoria", "/usuarios", "/exportar-contrato"];
 router.use(RUTAS_PRIVADAS, auth.requiereSesion);
 
-// Logout: borra el token de la memoria del servidor
 router.post("/logout", (req, res) => {
   registrar({ usuario: req.sesion.usuario, rol: req.sesion.rol, accion: "logout", resultado: "correcto" });
   auth.logout(req.token);
   res.json({ ok: true });
 });
 
-// /me sirve para reanudar la sesión al recargar la página: el panel manda el
-// token guardado y recibe de nuevo usuario, rol y permisos.
 router.get("/me", async (req, res) => {
   res.json({ usuario: req.sesion.usuario, rol: req.sesion.rol, permisos: await auth.permisosDe(req.sesion.id) });
 });
 
-// --------------------------------------------------------------- pedidos
 const ESTADOS = ["pendiente", "confirmado", "entregado", "cancelado"];
 const esFecha = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-/* Normaliza los filtros que llegan por la URL. Cada campo vacío se convierte
-   en null, que para la función de la base significa "sin restricción".
-   Además se comprueba que las fechas tengan forma AAAA-MM-DD y que el
-   rango no esté al revés. */
 function leerFiltros(q) {
   const f = {
     cliente: (q.cliente || "").trim() || null,
@@ -116,8 +71,6 @@ function leerFiltros(q) {
   return f;
 }
 
-// La búsqueda se hace con una sola consulta SQL: los filtros vacíos llegan
-// como NULL y el WHERE los ignora, así que la lógica no se duplica en Node.
 const SQL_BUSCAR = `
   SELECT p.referencia, p.fecha, c.nombre AS cliente, p.estado, p.tipo,
          COALESCE(sum(l.cantidad), 0)::int AS pares,
@@ -136,8 +89,6 @@ const SQL_BUSCAR = `
    ORDER BY p.fecha DESC, p.referencia`;
 const paramsBuscar = (f) => [f.cliente, f.modelo, f.estado, f.desde, f.hasta];
 
-// Listado con filtros combinables. Después de leer los pedidos se le pega a
-// cada fila su estado en Odoo, para que el panel pueda enseñarlo en la tabla.
 router.get("/pedidos", async (req, res) => {
   let f;
   try { f = leerFiltros(req.query); } catch (e) { return res.status(400).json({ error: e.message }); }
@@ -150,8 +101,6 @@ router.get("/pedidos", async (req, res) => {
   res.json({ filas: out.filas, filtros: f, consultado: new Date().toISOString() });
 });
 
-// Estado de sincronización con Odoo de cada pedido (vacío mientras no haya
-// ningún envío apuntado en pedidos_odoo)
 async function estadosOdoo() {
   try {
     const r = await consulta(
@@ -163,8 +112,6 @@ async function estadosOdoo() {
   }
 }
 
-// Exportación CSV del resultado actual filtrado: mismas filas que la tabla y
-// mismo token. Se añade BOM al principio para que Excel entienda el UTF-8.
 router.get("/pedidos/export.csv", async (req, res) => {
   let f;
   try { f = leerFiltros(req.query); } catch (e) { return res.status(400).json({ error: e.message }); }
@@ -174,11 +121,9 @@ router.get("/pedidos/export.csv", async (req, res) => {
   const csv = aCsv(["referencia", "fecha", "cliente", "estado", "tipo", "pares", "total"], out.filas);
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="pedidos_filtrados_${Date.now()}.csv"`);
-  res.send("﻿" + csv); // BOM para que Excel reconozca UTF-8
+  res.send("﻿" + csv);
 });
 
-// Detalle de un pedido: cabecera + líneas en una sola consulta.
-// La respuesta se monta aquí en un objeto ordenado para el panel.
 router.get("/pedidos/:ref", async (req, res) => {
   const ref = String(req.params.ref).toUpperCase();
   const out = await operar(req, res, "ver_pedido", async (db) => ({ filas: (await db.query(
@@ -208,10 +153,6 @@ router.get("/pedidos/:ref", async (req, res) => {
   });
 });
 
-/* Alta desde el panel: cabecera + líneas en UNA transacción.
-   Si una línea falla (modelo inexistente, cantidad no válida), el ROLLBACK
-   de comoUsuario() deshace también la cabecera: no quedan pedidos vacíos.
-   El total y el tipo los calcula la base con sus triggers, no este código. */
 router.post("/pedidos", async (req, res) => {
   const b = req.body || {};
   const lineas = Array.isArray(b.lineas) ? b.lineas : [];
@@ -220,7 +161,6 @@ router.post("/pedidos", async (req, res) => {
     const idCliente = parseInt(b.id_cliente, 10);
     const cli = await db.query("SELECT id_cliente FROM clientes WHERE id_cliente = $1", [idCliente]);
     if (!cli.rows.length) throw errorPublico("Ese cliente no existe.");
-    // El tipo depende de si hay personalización: la tabla no lo deduce sola.
     const custom = lineas.some((l) => l.colores && l.colores.cuerpo);
     const p = await db.query(
       "INSERT INTO pedidos (id_cliente, tipo, creado_por) VALUES ($1, $2, $3) RETURNING id_pedido, referencia",
@@ -232,7 +172,6 @@ router.post("/pedidos", async (req, res) => {
       if (!Number.isInteger(Number(l.talla))) throw errorPublico(`Talla no válida: ${l.talla}.`);
       const c = l.colores || {};
       const texto = (l.texto_suela || "").trim().toUpperCase() || null;
-      // Los colores van en su propia tabla y la línea solo guarda el id.
       let idPersonalizacion = null;
       if (c.cuerpo) {
         if (!c.franja || !c.puntera || !c.talon || !c.suela || !c.cordones) {
@@ -245,7 +184,6 @@ router.post("/pedidos", async (req, res) => {
           [c.cuerpo, c.franja, c.puntera, c.talon, c.suela, c.cordones, texto]);
         idPersonalizacion = per.rows[0].id_personalizacion;
       }
-      // Precio: se calcula aquí porque este esquema no tiene trigger de precio.
       const precio = m.rows[0].precio_base + (idPersonalizacion ? 15 : 0) + (texto ? 5 : 0);
       await db.query(
         `INSERT INTO lineas_pedido (id_pedido, id_modelo, talla, cantidad, precio_unitario, id_personalizacion)
@@ -257,7 +195,6 @@ router.post("/pedidos", async (req, res) => {
   if (out) res.status(201).json(out);
 });
 
-// Confirmar / cancelar / entregar: el stock lo mueve el trigger t3_pedidos_stock
 router.patch("/pedidos/:ref/estado", async (req, res) => {
   const ref = String(req.params.ref).toUpperCase();
   const estado = String((req.body || {}).estado || "");
@@ -268,42 +205,26 @@ router.patch("/pedidos/:ref/estado", async (req, res) => {
     return r.rows[0];
   }, { detalle: `pedido=${ref} nuevo_estado=${estado}` });
   if (!out) return;
-  // Un pedido confirmado pasa a Odoo. Si Odoo falla, la confirmación en SPEAKE
-  // se mantiene y el error queda apuntado para reenviarlo desde el panel.
-  // El estado en Odoo no se guarda aquí: lo apunta enviarAOdoo() con
-  // la tabla pedidos_odoo, en una transacción aparte.
   if (estado === "confirmado" && odoo.activo()) out.odoo = await enviarAOdoo(req, ref);
   res.json(out);
 });
 
-// Reenvío manual a Odoo (por ejemplo si la máquina de Odoo estaba apagada)
 router.post("/pedidos/:ref/odoo", async (req, res) => {
   if (!odoo.activo()) return res.status(400).json({ error: "La integración con Odoo no está configurada en .env." });
   const r = await enviarAOdoo(req, String(req.params.ref).toUpperCase());
-  // 400 = no se puede enviar (permiso o estado); 502 = Odoo no respondió bien
   const http = r.estado === "enviado" ? 200 : r.rechazado ? 400 : 502;
   res.status(http).json(r.estado === "enviado" ? r : { ...r, error: r.mensaje });
 });
 
-// Estado de la integración con Odoo: lo usa el panel al entrar para avisar
-// si está apagada, conectada o sin conexión.
 router.get("/odoo/estado", async (req, res) => {
   res.json(await odoo.comprobar());
 });
 
-/* Envío de un pedido a Odoo, en tres pasos separados a propósito:
-   1. La base prepara y valida los datos: comprobar_permiso() mira el permiso
-      y el pedido tiene que estar confirmado. Si esto falla, no se toca Odoo.
-   2. Se llama a Odoo. Si falla, no se pierde el pedido: se guarda el error.
-   3. Se apunta en SPEAKE qué ha pasado (tabla pedidos_odoo) y en el TXT
-      de actividad.
-   Así una máquina de Odoo apagada no rompe el trabajo del panel. */
 async function enviarAOdoo(req, ref) {
   const s = req.sesion;
   let resultado;
   let filas;
   try {
-    // La BD comprueba el permiso y el pedido tiene que estar confirmado
     filas = await comoUsuario(s.id, async (db) => {
       await db.query("SELECT comprobar_permiso('confirmar_pedido')");
       const ex = await db.query("SELECT estado FROM pedidos WHERE referencia = $1", [ref]);
@@ -345,8 +266,6 @@ async function enviarAOdoo(req, ref) {
       cliente: { nombre: c.cliente, email: c.email, telefono: c.telefono, tipo: c.tipo_cliente },
       lineas: filas.map((l) => ({
         modelo: l.modelo, talla: l.talla, cantidad: l.cantidad, precio: Number(l.precio_unitario),
-        // Un pedido estándar no es personalizado aunque tenga personalizaciones:
-        // los colores son del catálogo, no elegidos por el cliente.
         personalizacion: l.personalizado ? l.personalizacion : null,
         texto: l.texto_suela, colorCatalogo: l.color_catalogo,
       })),
@@ -372,9 +291,6 @@ async function enviarAOdoo(req, ref) {
   return resultado;
 }
 
-// Lista de clientes para el desplegable de "nuevo pedido".
-// comprobar_permiso se llama a mano porque esta consulta no pasa por una
-// función de la base que ya lo compruebe.
 router.get("/clientes", async (req, res) => {
   const out = await operar(req, res, "listar_clientes", async (db) => {
     await db.query("SELECT comprobar_permiso('consultar_pedidos')");
@@ -383,7 +299,6 @@ router.get("/clientes", async (req, res) => {
   if (out) res.json(out);
 });
 
-// ------------------------------------------------------ indicadores y análisis
 router.get("/indicadores", async (req, res) => {
   const out = await operar(req, res, "ver_indicadores", async (db) => {
     const ind = (await db.query(
@@ -419,7 +334,6 @@ router.get("/indicadores", async (req, res) => {
   if (out) res.json({ ...out, regla_ventas: "Ventas = pedidos confirmados + entregados (sin cancelados ni pendientes)" });
 });
 
-// Stock bajo: variantes por debajo de un umbral (5 por defecto)
 router.get("/stock-bajo", async (req, res) => {
   const umbral = Math.max(0, parseInt(req.query.umbral, 10) || 5);
   const out = await operar(req, res, "stock_bajo", async (db) => ({ filas: (await db.query(
@@ -431,7 +345,6 @@ router.get("/stock-bajo", async (req, res) => {
   if (out) res.json({ umbral, ...out });
 });
 
-// Auditoría de la base: últimos eventos de log_eventos, con un tope de 500
 router.get("/auditoria", async (req, res) => {
   const limite = Math.min(500, Math.max(1, parseInt(req.query.limite, 10) || 50));
   const out = await operar(req, res, "ver_auditoria", async (db) => {
@@ -446,9 +359,6 @@ router.get("/auditoria", async (req, res) => {
   if (out) res.json(out);
 });
 
-// --------------------------------------------------------------- usuarios
-// Usuarios del sistema. La función de la base devuelve también el rol y si
-// están activos, pero nunca contraseñas ni hashes.
 router.get("/usuarios", async (req, res) => {
   const out = await operar(req, res, "listar_usuarios", async (db) => {
     await db.query("SELECT comprobar_permiso('gestionar_usuarios')");
@@ -460,9 +370,6 @@ router.get("/usuarios", async (req, res) => {
   if (out) res.json(out);
 });
 
-/* Tras un cambio CONFIRMADO de usuarios se regenera el JSON en otra
-   transacción: si el cambio hizo ROLLBACK nunca llegamos aquí, así que el
-   JSON no puede contener usuarios inexistentes. */
 async function regenerarJson(req) {
   try {
     const n = await comoUsuario(req.sesion.id, exportarUsuariosJson);
@@ -519,9 +426,6 @@ router.post("/usuarios/exportar-json", async (req, res) => {
   if (out) res.json({ ok: true, ...out });
 });
 
-// Exportación del contrato de datos (PSP + Python) con una sola instantánea:
-// los siete CSV y el JSON se leen de la misma foto de la base, para que no se
-// contradigan entre ellos.
 router.post("/exportar-contrato", async (req, res) => {
   const out = await operar(req, res, "exportar_contrato_csv", async (db) => {
     await db.query("SELECT comprobar_permiso('consultar_pedidos')");
