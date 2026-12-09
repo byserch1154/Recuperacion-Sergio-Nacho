@@ -1,7 +1,7 @@
 {
   "name": "speake-backend-express",
   "version": "1.0.0",
-  "description": "SPEAKE · Sneaker Factory · Backend Express que conecta la web con PostgreSQL (Acceso a Datos)",
+  "description": "backend de la web de zapatillas",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

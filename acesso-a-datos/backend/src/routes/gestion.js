@@ -1,3 +1,4 @@
+// rutas del panel de gestion
 const express = require("express");
 const { comoUsuario, consulta } = require("../db");
 const auth = require("../auth");
@@ -12,14 +13,23 @@ async function operar(req, res, accion, fn, { detalle, instantanea } = {}) {
   const s = req.sesion;
   try {
     const salida = await comoUsuario(s.id, fn, { instantanea });
-    const info = typeof detalle === "function" ? detalle(salida) : (detalle || "");
-    const vacio = salida && Array.isArray(salida.filas) && salida.filas.length === 0;
-    registrar({ usuario: s.usuario, rol: s.rol, accion, resultado: vacio ? "vacio" : "correcto", detalle: info });
+    let info = detalle || "";
+    if (typeof detalle === "function") {
+      info = detalle(salida);
+    }
+    let resultado = "correcto";
+    if (salida && Array.isArray(salida.filas) && salida.filas.length === 0) {
+      resultado = "vacio";
+    }
+    registrar({ usuario: s.usuario, rol: s.rol, accion, resultado, detalle: info });
     return salida;
   } catch (err) {
     const t = traducirError(err);
-    const info = typeof detalle === "function" ? "" : (detalle || "");
-    registrar({ usuario: s.usuario, rol: s.rol, accion, resultado: t.resultado, detalle: (info ? info + " " : "") + "motivo=" + t.mensaje.slice(0, 140) });
+    let info = "";
+    if (typeof detalle === "string" && detalle) {
+      info = detalle + " ";
+    }
+    registrar({ usuario: s.usuario, rol: s.rol, accion, resultado: t.resultado, detalle: info + "motivo=" + t.mensaje.slice(0, 140) });
     res.status(t.http).json({ error: t.mensaje });
     return undefined;
   }
@@ -106,7 +116,11 @@ async function estadosOdoo() {
     const r = await consulta(
       `SELECT p.referencia, o.pedido_odoo, o.estado, o.mensaje
          FROM pedidos_odoo o JOIN pedidos p USING (id_pedido)`);
-    return Object.fromEntries(r.rows.map((x) => [x.referencia, x]));
+    const estados = {};
+    for (const x of r.rows) {
+      estados[x.referencia] = x;
+    }
+    return estados;
   } catch (err) {
     return {};
   }
@@ -212,8 +226,15 @@ router.patch("/pedidos/:ref/estado", async (req, res) => {
 router.post("/pedidos/:ref/odoo", async (req, res) => {
   if (!odoo.activo()) return res.status(400).json({ error: "La integración con Odoo no está configurada en .env." });
   const r = await enviarAOdoo(req, String(req.params.ref).toUpperCase());
-  const http = r.estado === "enviado" ? 200 : r.rechazado ? 400 : 502;
-  res.status(http).json(r.estado === "enviado" ? r : { ...r, error: r.mensaje });
+  if (r.estado === "enviado") {
+    return res.json(r);
+  }
+  r.error = r.mensaje;
+  if (r.rechazado) {
+    res.status(400).json(r);
+  } else {
+    res.status(502).json(r);
+  }
 });
 
 router.get("/odoo/estado", async (req, res) => {
@@ -329,9 +350,16 @@ router.get("/indicadores", async (req, res) => {
          FROM lineas_pedido l JOIN pedidos p USING (id_pedido)
         WHERE p.estado <> 'cancelado'
         GROUP BY l.talla ORDER BY l.talla`)).rows;
-    return { indicadores: Object.fromEntries(ind.map((x) => [x.indicador, x.valor])), modelos, tallas };
+    const indicadores = {};
+    for (const x of ind) {
+      indicadores[x.indicador] = x.valor;
+    }
+    return { indicadores, modelos, tallas };
   });
-  if (out) res.json({ ...out, regla_ventas: "Ventas = pedidos confirmados + entregados (sin cancelados ni pendientes)" });
+  if (out) {
+    out.regla_ventas = "Ventas = pedidos confirmados + entregados (sin cancelados ni pendientes)";
+    res.json(out);
+  }
 });
 
 router.get("/stock-bajo", async (req, res) => {
@@ -342,7 +370,10 @@ router.get("/stock-bajo", async (req, res) => {
       WHERE s.stock_disponible < $1
       ORDER BY s.stock_disponible, m.nombre, s.talla`, [umbral])).rows }),
     { detalle: (o) => `umbral=${umbral} filas=${o.filas.length}` });
-  if (out) res.json({ umbral, ...out });
+  if (out) {
+    out.umbral = umbral;
+    res.json(out);
+  }
 });
 
 router.get("/auditoria", async (req, res) => {
@@ -423,7 +454,10 @@ router.post("/usuarios/exportar-json", async (req, res) => {
     return { usuarios: await exportarUsuariosJson(db) };
   },
     { detalle: (o) => `usuarios=${o.usuarios}` });
-  if (out) res.json({ ok: true, ...out });
+  if (out) {
+    out.ok = true;
+    res.json(out);
+  }
 });
 
 router.post("/exportar-contrato", async (req, res) => {
@@ -431,7 +465,10 @@ router.post("/exportar-contrato", async (req, res) => {
     await db.query("SELECT comprobar_permiso('consultar_pedidos')");
     return { ficheros: await exportarContrato(db) };
   }, { instantanea: true, detalle: (o) => o.ficheros.map((f) => `${f.fichero}=${f.filas}`).join(" ") });
-  if (out) res.json({ ok: true, ...out });
+  if (out) {
+    out.ok = true;
+    res.json(out);
+  }
 });
 
 module.exports = router;

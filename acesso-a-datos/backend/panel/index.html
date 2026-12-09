@@ -17,7 +17,7 @@
     </div>
   </header>
 
-  <!-- ===================== LOGIN ===================== -->
+  <!-- login -->
   <main id="vista-login" class="login">
     <form id="form-login" class="tarjeta">
       <p class="etiqueta">ACCESO INTERNO</p>
@@ -32,7 +32,7 @@
     </form>
   </main>
 
-  <!-- ===================== APP ===================== -->
+  <!-- panel -->
   <main id="vista-app" hidden>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="pedidos" aria-selected="true">Pedidos</button>
@@ -43,7 +43,7 @@
     </nav>
     <p class="msg global" id="msg" role="status" aria-live="polite"></p>
 
-    <!-- PEDIDOS: consulta visual con filtros -->
+    <!-- pedidos -->
     <section class="panel" id="tab-pedidos">
       <form id="form-filtros" class="filtros">
         <div><label for="f-cliente">Cliente</label><input id="f-cliente" placeholder="Texto del nombre"></div>
@@ -86,7 +86,7 @@
       </div>
     </section>
 
-    <!-- NUEVO PEDIDO -->
+    <!-- nuevo pedido -->
     <section class="panel" id="tab-nuevo" hidden>
       <form id="form-nuevo" class="tarjeta">
         <h2>Nuevo pedido</h2>
@@ -106,7 +106,7 @@
       </form>
     </section>
 
-    <!-- INDICADORES -->
+    <!-- indicadores -->
     <section class="panel" id="tab-indicadores" hidden>
       <div class="acciones"><button class="btn" type="button" id="btn-indicadores">Actualizar indicadores</button></div>
       <div class="kpis" id="kpis"></div>
@@ -125,13 +125,13 @@
       </div>
     </section>
 
-    <!-- AUDITORÍA -->
+    <!-- auditoria -->
     <section class="panel" id="tab-auditoria" hidden>
       <div class="acciones"><button class="btn" type="button" id="btn-auditoria">Cargar últimos eventos</button></div>
       <div class="tabla-wrap"><table id="t-auditoria"><thead><tr><th>#</th><th>Fecha</th><th>Tabla</th><th>Operación</th><th>Id</th><th>Usuario</th><th>Resumen</th></tr></thead><tbody></tbody></table></div>
     </section>
 
-    <!-- USUARIOS -->
+    <!-- usuarios -->
     <section class="panel" id="tab-usuarios" hidden>
       <div class="dos">
         <form id="form-usuario" class="tarjeta">

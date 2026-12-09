@@ -1,3 +1,4 @@
+// servidor express
 const express = require("express");
 const cfg = require("./config");
 const { pool } = require("./db");

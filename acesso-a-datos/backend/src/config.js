@@ -1,8 +1,11 @@
+// configuracion leida del .env
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const raiz = path.join(__dirname, "..");
-const ruta = (v, porDefecto) => path.resolve(raiz, process.env[v] || porDefecto);
+function ruta(variable, porDefecto) {
+  return path.resolve(raiz, process.env[variable] || porDefecto);
+}
 
 module.exports = {
   puerto: Number(process.env.PORT || 3000),

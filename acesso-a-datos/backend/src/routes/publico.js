@@ -1,3 +1,4 @@
+// rutas de la web
 const express = require("express");
 const { consulta, comoUsuario } = require("../db");
 const { registrar } = require("../actividad");
@@ -58,7 +59,14 @@ router.get("/colores", async (req, res) => {
         WHERE c.activo
         ORDER BY m.id_modelo, c.orden`);
     const colores = {};
-    r.rows.forEach(({ modelo, ...c }) => (colores[modelo] = colores[modelo] || []).push(c));
+    for (const fila of r.rows) {
+      const modelo = fila.modelo;
+      delete fila.modelo;
+      if (!colores[modelo]) {
+        colores[modelo] = [];
+      }
+      colores[modelo].push(fila);
+    }
     res.json({ colores });
   } catch (err) {
     if (err.code === "42P01") return res.json({ colores: {} });
@@ -126,12 +134,12 @@ function validarSolicitud(b) {
   }
   tallas = tallas.filter((t) => t.cantidad > 0);
   if (!tallas.length) errores.push("Indica al menos una talla con cantidad.");
-  const vistas = new Set();
+  const vistas = [];
   for (const t of tallas) {
     if (!(Number.isInteger(t.talla) && t.talla >= 38 && t.talla <= 46)) errores.push(`Talla ${t.talla} fuera de rango (38-46).`);
     if (t.cantidad > 500) errores.push(`Cantidad demasiado alta en talla ${t.talla}.`);
-    if (vistas.has(t.talla)) errores.push(`Talla ${t.talla} repetida.`);
-    vistas.add(t.talla);
+    if (vistas.includes(t.talla)) errores.push(`Talla ${t.talla} repetida.`);
+    vistas.push(t.talla);
   }
 
   let colores = null;
@@ -203,9 +211,14 @@ router.post("/solicitudes", async (req, res) => {
       const tot = await db.query("SELECT referencia, total::float, tipo, estado FROM pedidos WHERE id_pedido = $1", [p.rows[0].id_pedido]);
       return tot.rows[0];
     });
-    const pares = datos.tallas.reduce((s, t) => s + t.cantidad, 0);
+    let pares = 0;
+    for (const t of datos.tallas) {
+      pares += t.cantidad;
+    }
     registrar({ usuario: cfg.webUsuario, rol: "Web", accion: "solicitud_web", resultado: "correcto", detalle: `pedido=${pedido.referencia} pares=${pares}` });
-    res.status(201).json({ ok: true, ...pedido, pares });
+    pedido.ok = true;
+    pedido.pares = pares;
+    res.status(201).json(pedido);
   } catch (err) {
     const t = traducirError(err);
     registrar({ usuario: cfg.webUsuario, rol: "Web", accion: "solicitud_web", resultado: t.resultado, detalle: "motivo=" + t.mensaje.slice(0, 120) });

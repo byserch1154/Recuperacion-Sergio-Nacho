@@ -1,3 +1,4 @@
+// panel de gestion
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -7,7 +8,7 @@
   const euros = (n) => Number(n || 0).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
 
   let token = null;
-  try { token = sessionStorage.getItem("speake_token"); } catch (_) {  }
+  try { token = sessionStorage.getItem("speake_token"); } catch (e) {}
   let permisos = {};
   let pedidoAbierto = null;
   let odooActivo = false;
@@ -23,7 +24,11 @@
     if (token) cab.Authorization = "Bearer " + token;
     let resp;
     try {
-      resp = await fetch("/api" + ruta, { ...opciones, headers: cab, body: opciones.body ? JSON.stringify(opciones.body) : undefined });
+      const peticion = { method: opciones.method || "GET", headers: cab };
+      if (opciones.body) {
+        peticion.body = JSON.stringify(opciones.body);
+      }
+      resp = await fetch("/api" + ruta, peticion);
     } catch (e) {
       throw new Error("No se puede conectar con el servidor.");
     }
@@ -67,7 +72,7 @@
     try {
       const r = await api("/login", { method: "POST", body: { usuario: $("l-usuario").value, password: $("l-pass").value } });
       token = r.token;
-      try { sessionStorage.setItem("speake_token", token); } catch (_) {}
+      try { sessionStorage.setItem("speake_token", token); } catch (e) {}
       $("l-pass").value = "";
       iniciarApp(r);
     } catch (err) {
@@ -78,7 +83,7 @@
   function salir(caducada) {
     if (token && !caducada) api("/logout", { method: "POST" }).catch(() => {});
     token = null;
-    try { sessionStorage.removeItem("speake_token"); } catch (_) {}
+    try { sessionStorage.removeItem("speake_token"); } catch (e) {}
     $("vista-app").hidden = true;
     $("sesion-info").hidden = true;
     $("vista-login").hidden = false;
@@ -136,7 +141,16 @@
   function filtros() {
     return { cliente: $("f-cliente").value.trim(), modelo: $("f-modelo").value, estado: $("f-estado").value, desde: $("f-desde").value, hasta: $("f-hasta").value };
   }
-  const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
+  // filtros a texto para la url
+  function qs(o) {
+    const partes = [];
+    for (const clave in o) {
+      if (o[clave]) {
+        partes.push(clave + "=" + encodeURIComponent(o[clave]));
+      }
+    }
+    return partes.join("&");
+  }
 
   async function buscar(limpiar) {
     const tbody = $("tabla-pedidos").querySelector("tbody");
@@ -144,7 +158,10 @@
     $("info-pedidos").textContent = "";
     try {
       const f = filtros();
-      const r = await api("/pedidos?" + qs({ ...f, limpiar: limpiar ? "1" : "" }));
+      if (limpiar) {
+        f.limpiar = "1";
+      }
+      const r = await api("/pedidos?" + qs(f));
       vaciar(tbody, 8, r.filas.length ? "" : "No hay pedidos que coincidan con los filtros.");
       r.filas.forEach((p) => {
         const tr = document.createElement("tr");
@@ -181,8 +198,12 @@
       const p = await api("/pedidos/" + encodeURIComponent(ref));
       pedidoAbierto = p;
       $("d-titulo").textContent = p.referencia + " · " + p.cliente;
+      let pares = 0;
+      for (const l of p.lineas) {
+        pares += l.cantidad;
+      }
       $("d-resumen").textContent = "Fecha " + p.fecha + " · Estado " + p.estado + " · Tipo " + p.tipo + " · Total " + euros(p.total) +
-        " · " + p.lineas.reduce((s, l) => s + l.cantidad, 0) + " pares";
+        " · " + pares + " pares";
       const tb = $("d-lineas").querySelector("tbody");
       vaciar(tb, 6, p.lineas.length ? "" : "Sin líneas");
       p.lineas.forEach((l) => {
@@ -284,10 +305,21 @@
   async function crearPedido(e) {
     e.preventDefault();
     const custom = $("n-custom").checked;
-    const colores = custom ? Object.fromEntries(PARTES.map(([id]) => [id, $("n-c-" + id).value])) : null;
-    const lineas = [...document.querySelectorAll("#n-tallas input")]
-      .filter((i) => parseInt(i.value, 10) > 0)
-      .map((i) => ({ modelo: $("n-modelo").value, talla: i.dataset.talla, cantidad: i.value, colores, texto_suela: custom ? $("n-texto").value : "" }));
+    let colores = null;
+    let texto = "";
+    if (custom) {
+      colores = {};
+      for (const parte of PARTES) {
+        colores[parte[0]] = $("n-c-" + parte[0]).value;
+      }
+      texto = $("n-texto").value;
+    }
+    const lineas = [];
+    for (const i of document.querySelectorAll("#n-tallas input")) {
+      if (parseInt(i.value, 10) > 0) {
+        lineas.push({ modelo: $("n-modelo").value, talla: i.dataset.talla, cantidad: i.value, colores, texto_suela: texto });
+      }
+    }
     try {
       const r = await api("/pedidos", { method: "POST", body: { id_cliente: $("n-cliente").value, lineas } });
       mensaje("Pedido " + r.referencia + " creado (" + r.tipo + ", " + euros(r.total) + "). Queda pendiente de confirmar.", "ok");
@@ -313,7 +345,12 @@
       const tb = $("t-modelos").querySelector("tbody");
       vaciar(tb, 4);
       r.modelos.forEach((m) => { const tr = document.createElement("tr"); celda(tr, m.modelo); celda(tr, m.pedidos, "num"); celda(tr, m.pares, "num"); celda(tr, euros(m.importe), "num"); tb.appendChild(tr); });
-      const max = Math.max(1, ...r.tallas.map((t) => t.pares));
+      let max = 1;
+      for (const t of r.tallas) {
+        if (t.pares > max) {
+          max = t.pares;
+        }
+      }
       const b = $("barras-tallas");
       b.textContent = "";
       r.tallas.forEach((t) => {

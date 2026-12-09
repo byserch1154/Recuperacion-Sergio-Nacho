@@ -1,3 +1,4 @@
+// enviar pedidos a odoo
 const cfg = require("./config");
 
 let uid = null;

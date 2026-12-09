@@ -1,3 +1,4 @@
+// pruebas con un odoo falso
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("http");
@@ -93,7 +94,7 @@ async function pedidoWeb(email) {
 
 let comercial, almacen;
 
-test("O1 · el panel ve Odoo conectado", async () => {
+test("odoo conectado", async () => {
   comercial = (await api("/login", { metodo: "POST", body: { usuario: "comercial1", password: "Comercial#2026" } })).datos.token;
   almacen = (await api("/login", { metodo: "POST", body: { usuario: "almacen1", password: "Almacen#2026" } })).datos.token;
   const e = await api("/odoo/estado", { token: comercial });
@@ -102,7 +103,7 @@ test("O1 · el panel ve Odoo conectado", async () => {
   assert.ok(!JSON.stringify(e.datos).includes("clave-de-prueba"), "nunca se devuelve la contraseña");
 });
 
-test("O2 · confirmar un pedido web lo crea y confirma en Odoo", async () => {
+test("confirmar pedido lo manda a odoo", async () => {
   const ref = await pedidoWeb("odoo1@example.com");
   const r = await api(`/pedidos/${ref}/estado`, { metodo: "PATCH", token: comercial, body: { estado: "confirmado" } });
   confirmados.push(ref);
@@ -119,7 +120,7 @@ test("O2 · confirmar un pedido web lo crea y confirma en Odoo", async () => {
   assert.strictEqual(lista.datos.filas.find((p) => p.referencia === ref).odoo.pedido_odoo, so.name);
 });
 
-test("O3 · reenviar no duplica el pedido en Odoo", async () => {
+test("reenviar no duplica", async () => {
   const ref = odooFalso.pedidos[0].client_order_ref;
   const antes = odooFalso.pedidos.length;
   const r = await api(`/pedidos/${ref}/odoo`, { metodo: "POST", token: comercial });
@@ -128,7 +129,7 @@ test("O3 · reenviar no duplica el pedido en Odoo", async () => {
   assert.match(r.datos.mensaje, /ya existía/);
 });
 
-test("O4 · con Odoo caído la confirmación se mantiene y luego se reenvía", async () => {
+test("odoo caido", async () => {
   const ref = await pedidoWeb("odoo2@example.com");
   odooFalso.caido = true;
   const r = await api(`/pedidos/${ref}/estado`, { metodo: "PATCH", token: comercial, body: { estado: "confirmado" } });
@@ -145,7 +146,7 @@ test("O4 · con Odoo caído la confirmación se mantiene y luego se reenvía", a
   assert.strictEqual((await api("/pedidos/" + ref, { token: comercial })).datos.odoo.estado, "enviado");
 });
 
-test("O5 · no se envían pedidos pendientes ni lo puede hacer almacén", async () => {
+test("pendientes y almacen no envian", async () => {
   const ref = await pedidoWeb("odoo3@example.com");
   const pendiente = await api(`/pedidos/${ref}/odoo`, { metodo: "POST", token: comercial });
   assert.strictEqual(pendiente.status, 400);
@@ -155,7 +156,7 @@ test("O5 · no se envían pedidos pendientes ni lo puede hacer almacén", async 
   assert.ok(!odooFalso.pedidos.some((p) => p.client_order_ref === ref));
 });
 
-test("O6 · un pedido con color de catálogo llega a Odoo como producto estándar con su color", async () => {
+test("pedido con color de catalogo", async () => {
   const r = await api("/solicitudes", { metodo: "POST", body: {
     nombre: "Cliente Catálogo", email: "odoo-color@example.com", modelo: "pulse",
     color_catalogo: "pulse-negro-naranja", tallas: [{ talla: 42, cantidad: 2 }],

@@ -1,3 +1,5 @@
+// pruebas de la api
+// arrancar antes el servidor con npm start
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -7,10 +9,18 @@ const BASE = process.env.API || "http://localhost:3000/api";
 const TXT = path.join(__dirname, "..", "logs", "actividad_sneaker.txt");
 const JSONF = path.join(__dirname, "..", "data", "usuarios_sneaker.json");
 
+function cabeceras(token) {
+  const cab = { "Content-Type": "application/json" };
+  if (token) {
+    cab.Authorization = "Bearer " + token;
+  }
+  return cab;
+}
+
 async function api(ruta, { metodo = "GET", token, body } = {}) {
   const r = await fetch(BASE + ruta, {
     method: metodo,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    headers: cabeceras(token),
     body: body ? JSON.stringify(body) : undefined,
   });
   const tipo = r.headers.get("content-type") || "";
@@ -21,7 +31,7 @@ const lineasTxt = () => (fs.existsSync(TXT) ? fs.readFileSync(TXT, "utf8").trim(
 
 let admin, comercial, almacen;
 
-test("login por rol y rechazo de credenciales", async () => {
+test("login", async () => {
   admin = await login("admin", "Admin#2026");
   comercial = await login("comercial1", "Comercial#2026");
   almacen = await login("almacen1", "Almacen#2026");
@@ -32,7 +42,7 @@ test("login por rol y rechazo de credenciales", async () => {
   assert.strictEqual(nadie.status, 401);
 });
 
-test("A · solicitud Custom desde la web: cabecera, líneas, total, confirmación, stock y log", async () => {
+test("pedido custom desde la web", async () => {
   const antes = (await api("/modelos/pulse/stock")).datos.stock;
   const r = await api("/solicitudes", { metodo: "POST", body: {
     nombre: "Club Prueba", email: "prueba@example.com", tipo_cliente: "club", modelo: "pulse",
@@ -67,7 +77,7 @@ test("A · solicitud Custom desde la web: cabecera, líneas, total, confirmació
   assert.strictEqual(s(fin, 40), s(antes, 40));
 });
 
-test("B · confirmar sin stock suficiente: rechazo sin cambios parciales", async () => {
+test("confirmar sin stock", async () => {
   const antes = (await api("/modelos/aero/stock")).datos.stock;
   const r = await api("/pedidos", { metodo: "POST", token: comercial, body: { id_cliente: 1, lineas: [
     { modelo: "aero", talla: 40, cantidad: 1 }, { modelo: "aero", talla: 38, cantidad: 5 } ] } });
@@ -81,7 +91,7 @@ test("B · confirmar sin stock suficiente: rechazo sin cambios parciales", async
   assert.strictEqual(det.datos.estado, "pendiente");
 });
 
-test("permisos aplicados en la BD aunque se llame a la API directamente", async () => {
+test("permisos en la base de datos", async () => {
   const r = await api("/pedidos", { metodo: "POST", token: almacen, body: { id_cliente: 1, lineas: [{ modelo: "court", talla: 40, cantidad: 1 }] } });
   assert.strictEqual(r.status, 403);
   const aud = await api("/auditoria", { token: comercial });
@@ -92,7 +102,7 @@ test("permisos aplicados en la BD aunque se llame a la API directamente", async 
   assert.strictEqual(sinToken.status, 401);
 });
 
-test("E/F/G · consultas con filtros, sin coincidencias, limpiar y TXT al instante", async () => {
+test("consultas con filtros", async () => {
   const n0 = lineasTxt();
   const todos = await api("/pedidos", { token: comercial });
   const filtrado = await api("/pedidos?cliente=halcones&estado=confirmado", { token: comercial });
@@ -108,7 +118,7 @@ test("E/F/G · consultas con filtros, sin coincidencias, limpiar y TXT al instan
   assert.ok(!fs.readFileSync(TXT, "utf8").includes("Admin#2026"), "el TXT no contiene contraseñas");
 });
 
-test("H/J · indicadores coherentes y CSV filtrado igual a la tabla", async () => {
+test("indicadores y csv", async () => {
   const ind = await api("/indicadores", { token: comercial });
   const i = ind.datos.indicadores;
   const estados = i.pedidos_pendiente + i.pedidos_confirmado + i.pedidos_entregado + i.pedidos_cancelado;
@@ -120,7 +130,7 @@ test("H/J · indicadores coherentes y CSV filtrado igual a la tabla", async () =
   assert.strictEqual(filas.length - 1, tabla.datos.filas.length);
 });
 
-test("I · crear y desactivar usuario actualiza usuarios_sneaker.json", async () => {
+test("crear y desactivar usuario", async () => {
   const nombre = "prueba" + Date.now() % 100000;
   const c = await api("/usuarios", { metodo: "POST", token: admin, body: { username: nombre, password: "Prueba#2026", rol: "Comercial" } });
   assert.strictEqual(c.status, 201);
@@ -136,12 +146,12 @@ test("I · crear y desactivar usuario actualiza usuarios_sneaker.json", async ()
   assert.strictEqual(dup.status, 409);
 });
 
-test("validación de la web: datos incorrectos no crean nada", async () => {
+test("datos incorrectos desde la web", async () => {
   const r = await api("/solicitudes", { metodo: "POST", body: { nombre: "X", email: "mal", modelo: "court", tallas: [{ talla: 50, cantidad: 1 }] } });
   assert.strictEqual(r.status, 400);
 });
 
-test("exportación del contrato CSV para PSP y Python", async () => {
+test("exportar csv para python", async () => {
   const r = await api("/exportar-contrato", { metodo: "POST", token: comercial });
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.datos.ficheros.length, 7);

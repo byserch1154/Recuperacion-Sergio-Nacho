@@ -1,3 +1,4 @@
+// exportar csv y json
 const fs = require("fs");
 const path = require("path");
 const { exportDir, usuariosJson } = require("./config");
