@@ -1,0 +1,1 @@
+DATOS SINTÉTICOS generados con generador_datos.py. No son ventas reales.

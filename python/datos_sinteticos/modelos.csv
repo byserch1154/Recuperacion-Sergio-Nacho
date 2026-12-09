@@ -1,0 +1,13 @@
+id_modelo,codigo,modelo,categoria,precio_base
+1,court,SINT Court,Urbano,89
+2,pulse,SINT Pulse,Deportivo,109
+3,high,SINT High,Baloncesto,99
+4,retro,SINT Retro,Retro,95
+5,street,SINT Street,Street,92
+6,aero,SINT Aero,Running,105
+7,trail,SINT Trail,Montaña,115
+8,club,SINT Club,Equipos,85
+9,flex,SINT Flex,Running,99
+10,urban,SINT Urban,Urbano,90
+11,sprint,SINT Sprint,Atletismo,119
+12,kids,SINT Kids,Infantil,69
