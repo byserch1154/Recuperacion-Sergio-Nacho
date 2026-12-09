@@ -1,3 +1,4 @@
+// errores de postgres a mensajes para el usuario
 function traducirError(err) {
   const codigo = err && err.code;
   const msg = (err && err.message) || "Error desconocido";

@@ -1,3 +1,4 @@
+// log de actividad en logs/actividad_sneaker.txt
 const fs = require("fs");
 const path = require("path");
 const { logDir } = require("./config");
@@ -5,7 +6,13 @@ const { logDir } = require("./config");
 fs.mkdirSync(logDir, { recursive: true });
 const FICHERO = path.join(logDir, "actividad_sneaker.txt");
 
-const limpiar = (v) => String(v ?? "").replace(/[\r\n|]+/g, " ").trim();
+// quita saltos de linea y barras para que cada accion ocupe una linea
+function limpiar(v) {
+  if (v === null || v === undefined) {
+    v = "";
+  }
+  return String(v).replace(/[\r\n|]+/g, " ").trim();
+}
 
 function registrar({ usuario = "anonimo", rol = "-", accion, resultado, detalle = "" }) {
   const linea = [
@@ -20,8 +27,22 @@ function registrar({ usuario = "anonimo", rol = "-", accion, resultado, detalle 
 }
 
 function describirFiltros(f) {
-  const partes = Object.entries(f).filter(([, v]) => v !== null && v !== undefined && v !== "");
-  return partes.length ? "filtros=" + partes.map(([k, v]) => `${k}:${k === "cliente" ? "[texto]" : v}`).join(",") : "filtros=ninguno";
+  const partes = [];
+  for (const clave in f) {
+    const valor = f[clave];
+    if (valor === null || valor === undefined || valor === "") {
+      continue;
+    }
+    if (clave === "cliente") {
+      partes.push("cliente:[texto]");
+    } else {
+      partes.push(clave + ":" + valor);
+    }
+  }
+  if (partes.length === 0) {
+    return "filtros=ninguno";
+  }
+  return "filtros=" + partes.join(",");
 }
 
 module.exports = { registrar, describirFiltros, FICHERO };
