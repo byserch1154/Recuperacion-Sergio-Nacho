@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión | SPEAKE</title>
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <link rel="stylesheet" href="panel.css">
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="/"><img class="marca-logo" src="/img/logo-speake.png" alt="SPEAKE"> <small>Gestión</small></a>
+    <div id="sesion-info" hidden>
+      <span id="quien"></span>
+      <button type="button" class="btn btn-sec" id="btn-logout">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- ===================== LOGIN ===================== -->
+  <main id="vista-login" class="login">
+    <form id="form-login" class="tarjeta">
+      <p class="etiqueta">ACCESO INTERNO</p>
+      <h1>Panel de gestión</h1>
+      <label for="l-usuario">Usuario</label>
+      <input id="l-usuario" autocomplete="username" required>
+      <label for="l-pass">Contraseña</label>
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="msg" id="login-msg" role="alert"></p>
+      <p class="nota">Usuarios ficticios de prueba: admin · comercial1 · almacen1 (ver README).</p>
+    </form>
+  </main>
+
+  <!-- ===================== APP ===================== -->
+  <main id="vista-app" hidden>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="pedidos" aria-selected="true">Pedidos</button>
+      <button type="button" role="tab" data-tab="nuevo" data-permiso="crear_pedido">Nuevo pedido</button>
+      <button type="button" role="tab" data-tab="indicadores">Indicadores</button>
+      <button type="button" role="tab" data-tab="auditoria" data-permiso="ver_auditoria">Auditoría</button>
+      <button type="button" role="tab" data-tab="usuarios" data-permiso="gestionar_usuarios">Usuarios</button>
+    </nav>
+    <p class="msg global" id="msg" role="status" aria-live="polite"></p>
+
+    <!-- PEDIDOS: consulta visual con filtros -->
+    <section class="panel" id="tab-pedidos">
+      <form id="form-filtros" class="filtros">
+        <div><label for="f-cliente">Cliente</label><input id="f-cliente" placeholder="Texto del nombre"></div>
+        <div><label for="f-modelo">Modelo</label><select id="f-modelo"><option value="">Todos</option></select></div>
+        <div><label for="f-estado">Estado</label>
+          <select id="f-estado"><option value="">Todos</option><option>pendiente</option><option>confirmado</option><option>entregado</option><option>cancelado</option></select></div>
+        <div><label for="f-desde">Desde</label><input id="f-desde" type="date"></div>
+        <div><label for="f-hasta">Hasta</label><input id="f-hasta" type="date"></div>
+        <div class="acciones">
+          <button class="btn" type="submit">Buscar / Consultar</button>
+          <button class="btn btn-sec" type="button" id="btn-limpiar">Limpiar filtros</button>
+          <button class="btn btn-sec" type="button" id="btn-csv">Exportar CSV</button>
+          <button class="btn btn-sec" type="button" id="btn-contrato" title="Genera los CSV para PSP (Java) y Python">Exportar CSV PSP/Python</button>
+        </div>
+      </form>
+      <p class="info" id="info-pedidos"></p>
+      <p class="info" id="info-odoo"></p>
+      <div class="tabla-wrap"><table id="tabla-pedidos">
+        <thead><tr><th>Referencia</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Tipo</th><th class="num">Pares</th><th class="num">Total</th><th>Odoo</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+
+      <div id="detalle" class="tarjeta detalle" hidden>
+        <div class="detalle-cab">
+          <h2 id="d-titulo"></h2>
+          <button type="button" class="btn btn-sec" id="d-cerrar">Cerrar</button>
+        </div>
+        <p id="d-resumen"></p>
+        <p id="d-odoo" class="nota"></p>
+        <div class="tabla-wrap"><table id="d-lineas">
+          <thead><tr><th>Modelo</th><th class="num">Talla</th><th class="num">Cantidad</th><th class="num">Precio</th><th>Personalización</th><th>Texto</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="acciones">
+          <button class="btn" type="button" data-estado="confirmado" data-permiso="confirmar_pedido">Confirmar</button>
+          <button class="btn btn-sec" type="button" data-estado="entregado" data-permiso="entregar_pedido">Marcar entregado</button>
+          <button class="btn btn-peligro" type="button" data-estado="cancelado" data-permiso="cancelar_pedido">Cancelar</button>
+          <button class="btn btn-sec" type="button" id="d-odoo-btn" hidden>Reenviar a Odoo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUEVO PEDIDO -->
+    <section class="panel" id="tab-nuevo" hidden>
+      <form id="form-nuevo" class="tarjeta">
+        <h2>Nuevo pedido</h2>
+        <div class="fila">
+          <div><label for="n-cliente">Cliente</label><select id="n-cliente" required></select></div>
+          <div><label for="n-modelo">Modelo</label><select id="n-modelo" required></select></div>
+        </div>
+        <fieldset>
+          <legend>Tallas y cantidades (pares)</legend>
+          <div class="tallas" id="n-tallas"></div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="n-custom"> Personalizado (Custom)</label>
+        <div id="n-colores" class="colores" hidden></div>
+        <div id="n-texto-wrap" hidden><label for="n-texto">Texto en la suela (máx. 12)</label><input id="n-texto" maxlength="12"></div>
+        <button class="btn" type="submit">Crear pedido (pendiente)</button>
+        <p class="nota">El precio, el total y el tipo los calcula PostgreSQL (triggers). Después se confirma desde «Pedidos».</p>
+      </form>
+    </section>
+
+    <!-- INDICADORES -->
+    <section class="panel" id="tab-indicadores" hidden>
+      <div class="acciones"><button class="btn" type="button" id="btn-indicadores">Actualizar indicadores</button></div>
+      <div class="kpis" id="kpis"></div>
+      <p class="nota" id="regla-ventas"></p>
+      <div class="dos">
+        <div class="tarjeta"><h3>Modelos más vendidos</h3><div class="tabla-wrap"><table id="t-modelos"><thead><tr><th>Modelo</th><th class="num">Pedidos</th><th class="num">Pares</th><th class="num">Importe</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="tarjeta"><h3>Pares vendidos por talla</h3><div id="barras-tallas" class="barras"></div></div>
+      </div>
+      <div class="tarjeta" data-permiso-bloque="consultar_stock">
+        <h3>Stock bajo</h3>
+        <form id="form-stock" class="filtros cortos">
+          <div><label for="s-umbral">Umbral (pares)</label><input id="s-umbral" type="number" min="0" value="5"></div>
+          <div class="acciones"><button class="btn" type="submit">Consultar stock bajo</button></div>
+        </form>
+        <div class="tabla-wrap"><table id="t-stock"><thead><tr><th>Modelo</th><th class="num">Talla</th><th class="num">Stock</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- AUDITORÍA -->
+    <section class="panel" id="tab-auditoria" hidden>
+      <div class="acciones"><button class="btn" type="button" id="btn-auditoria">Cargar últimos eventos</button></div>
+      <div class="tabla-wrap"><table id="t-auditoria"><thead><tr><th>#</th><th>Fecha</th><th>Tabla</th><th>Operación</th><th>Id</th><th>Usuario</th><th>Resumen</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section class="panel" id="tab-usuarios" hidden>
+      <div class="dos">
+        <form id="form-usuario" class="tarjeta">
+          <h3>Crear usuario</h3>
+          <label for="u-nombre">Usuario</label><input id="u-nombre" required minlength="3">
+          <label for="u-pass">Contraseña (mín. 8)</label><input id="u-pass" type="password" required minlength="8" autocomplete="new-password">
+          <label for="u-rol">Rol</label><select id="u-rol"><option>Comercial</option><option>Almacén</option><option>Administrador</option></select>
+          <button class="btn" type="submit">Crear</button>
+        </form>
+        <div class="tarjeta">
+          <h3>Inventario de usuarios</h3>
+          <div class="acciones">
+            <button class="btn btn-sec" type="button" id="btn-usuarios">Recargar</button>
+            <button class="btn" type="button" id="btn-json" data-permiso="exportar_usuarios">Exportar usuarios a JSON</button>
+          </div>
+          <div class="tabla-wrap"><table id="t-usuarios"><thead><tr><th>Id</th><th>Usuario</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

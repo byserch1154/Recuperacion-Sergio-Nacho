@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      name="description"
+      content="Contacta con SPEAKE o solicita un presupuesto personalizado.">
+    <title>Contacto | SPEAKE</title>
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="stylesheet" href="css/estilos.css">
+  </head>
+  <body class="sf-body pagina-contacto">
+    <header class="sf-header">
+      <div class="sf-header__inner">
+        <input class="sf-menu-check" type="checkbox" id="menu">
+        <a class="sf-logo" href="index.html"><img class="sf-logo__img" src="img/logo-speake.png" alt="SPEAKE"></a>
+        <nav class="sf-nav" aria-label="Navegación principal">
+          <a class="sf-nav__link" href="index.html">Inicio</a>
+          <a class="sf-nav__link" href="catalogo.html">Catálogo</a>
+          <a class="sf-nav__link" href="personaliza.html">Personaliza</a>
+          <a class="sf-nav__link" href="contacto.html" aria-current="page">Contacto</a>
+          <a class="sf-nav__link sf-nav__cta-mobile" href="catalogo.html">Explorar modelos ↗</a>
+        </nav>
+        <a class="sf-cta" href="catalogo.html">Explorar modelos <span aria-hidden="true">↗</span></a>
+        <label class="sf-menu-btn" for="menu" aria-label="Abrir menú">
+          <span class="sf-menu-btn__bar"></span>
+          <span class="sf-menu-btn__bar"></span>
+          <span class="sf-menu-btn__bar"></span>
+        </label>
+      </div>
+    </header>
+    <main>
+      <section class="contacto">
+        <div class="contacto-intro">
+          <p class="etiqueta">HABLEMOS DE TU IDEA</p>
+          <h1>VAMOS A<br>CREAR ALGO<br><span class="txt-azul">ÚNICO.</span></h1>
+          <p>
+            ¿Tienes una idea para tus zapatillas o quieres pedir un diseño para tu equipo? Cuéntanos
+            qué necesitas.
+          </p>
+          <div class="contacto-dato">
+            <span>PERSONALIZACIÓN</span><strong>Todos los modelos del catálogo</strong>
+          </div>
+          <div class="contacto-dato">
+            <span>PROYECTOS DE EQUIPO</span><strong>Solicitudes para clubes y grupos</strong>
+          </div>
+          <div class="contacto-dato">
+            <span>RESPUESTA</span><strong>Solicitud de presupuesto</strong>
+          </div>
+        </div>
+
+        <form class="formulario" id="form-contacto" novalidate>
+          <p class="etiqueta">FORMULARIO SPEAKE</p>
+          <div class="grupo">
+            <label for="nombre">Nombre y apellidos / club</label
+            ><input id="nombre" name="nombre" type="text" autocomplete="name" required>
+          </div>
+          <div class="fila-2">
+            <div class="grupo">
+              <label for="email">Correo electrónico</label
+              ><input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="grupo">
+              <label for="telefono">Teléfono (opcional)</label
+              ><input id="telefono" name="telefono" type="tel" autocomplete="tel">
+            </div>
+          </div>
+          <div class="fila-2">
+            <div class="grupo">
+              <label for="tipo">¿Qué necesitas?</label>
+              <select id="tipo" name="tipo" required>
+                <option value="">Selecciona una opción</option>
+                <option value="info">Información sobre un modelo</option>
+                <option value="individual">Personalización individual</option>
+                <option value="equipo">Pedido para un club o equipo</option>
+                <option value="otra">Otra consulta</option>
+              </select>
+            </div>
+            <div class="grupo">
+              <label for="tipo_cliente">Soy</label>
+              <select id="tipo_cliente" name="tipo_cliente">
+                <option value="particular">Particular</option>
+                <option value="club">Club</option>
+                <option value="equipo">Equipo / grupo</option>
+              </select>
+            </div>
+          </div>
+          <div class="grupo">
+            <label for="modelo">Modelo de interés</label>
+            <select id="modelo" name="modelo">
+              <option value="">Todavía no lo sé</option>
+              <option value="court">SPEAKE Court</option>
+              <option value="pulse">SPEAKE Pulse</option>
+              <option value="high">SPEAKE High</option>
+              <option value="retro">SPEAKE Retro</option>
+              <option value="street">SPEAKE Street</option>
+              <option value="aero">SPEAKE Aero</option>
+            </select>
+          </div>
+          <div class="grupo" id="bloque-color" hidden>
+            <label for="color-catalogo">Color</label>
+            <select id="color-catalogo" name="color"></select>
+          </div>
+          <fieldset class="grupo" id="bloque-tallas">
+            <legend>Reparto por tallas (pares)</legend>
+            <div class="tallas-grid" id="tallas"></div>
+            <p class="total-pares" id="total-pares">Total: 0 pares</p>
+          </fieldset>
+          <div class="grupo">
+            <label for="mensaje">Cuéntanos tu idea</label
+            ><textarea
+              id="mensaje"
+              name="mensaje"
+              placeholder="Colores, escudo del equipo, fecha objetivo..."
+            ></textarea>
+          </div>
+          <button class="boton boton-azul" type="submit" id="btn-enviar">
+            Enviar solicitud <span>→</span>
+          </button>
+          <p class="aviso">
+            Demostración académica: con el servidor de la empresa en marcha (backend Express) la
+            solicitud se guarda como pedido pendiente en la base de datos. Usa solo datos ficticios.
+          </p>
+          <div class="mensaje" id="confirmacion" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </main>
+    <footer class="sf-footer">
+      <a class="sf-logo" href="index.html"><img class="sf-logo__img" src="img/logo-speake.png" alt="SPEAKE"></a>
+      <p class="sf-footer__tagline">Tu estilo. Tus reglas.</p>
+      <nav class="sf-footer__nav" aria-label="Enlaces del pie">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html">Catálogo</a>
+        <a href="personaliza.html">Personaliza</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="#">Volver arriba ↑</a>
+      </nav>
+      <small class="sf-footer__legal"><span>© 2026 SPEAKE</span><span>Proyecto académico</span></small>
+    </footer>
+
+    <script src="js/api-speake.js"></script>
+    <script src="js/formulario-solicitud.js"></script>
+  </body>
+</html>
