@@ -33,7 +33,7 @@ def restablecer():
 
 
 with st.sidebar:
-    modo = st.radio("Datos", ["REAL · Acceso a Datos", "SINTÉTICO · laboratorio"], key="modo")
+    modo = st.radio("Datos", ["REAL - Acceso a Datos", "SINTÉTICO - laboratorio"], key="modo")
     origen = "REAL" if modo.startswith("REAL") else "SINTETICO"
     carpeta = config.ENTRADA_REAL if origen == "REAL" else config.ENTRADA_SINTETICA
 
@@ -64,7 +64,7 @@ filtros = {
 
 st.title("Sneaker Factory")
 if origen == "REAL":
-    st.success(f"Origen: ACC · REAL ({carpeta.name})")
+    st.success(f"Origen: Acceso a Datos - REAL ({carpeta.name})")
 else:
     st.warning("Origen: DATOS SINTÉTICOS. No son ventas reales, solo sirven para el laboratorio.")
 
@@ -125,7 +125,7 @@ def panel():
             return
         st.warning(f"DESACTUALIZADO: se enseña el último resultado válido, del {usado['fecha_proceso']:%Y-%m-%d %H:%M:%S}")
 
-    t = analiticas.calcular_todo(usado, **filtros)
+    t = analiticas.calcular_todo(usado, filtros)
     if t["vacio"]:
         st.info("No hay datos con estos filtros")
         return

@@ -15,20 +15,20 @@ def fecha_corte(lineas):
 
 # filtros
 
-def filtrar(lineas, desde=None, hasta=None, modelo=None, talla=None, tipo=None, estado=None):
+def filtrar(lineas, filtros):
     df = lineas
-    if desde is not None:
-        df = df[df["fecha"] >= pd.Timestamp(desde)]
-    if hasta is not None:
-        df = df[df["fecha"] <= pd.Timestamp(hasta)]
-    if modelo:
-        df = df[df["modelo"] == modelo]
-    if talla:
-        df = df[df["talla"] == int(talla)]
-    if tipo:
-        df = df[df["tipo"] == tipo]
-    if estado:
-        df = df[df["estado"] == estado]
+    if filtros.get("desde"):
+        df = df[df["fecha"] >= pd.Timestamp(filtros["desde"])]
+    if filtros.get("hasta"):
+        df = df[df["fecha"] <= pd.Timestamp(filtros["hasta"])]
+    if filtros.get("modelo"):
+        df = df[df["modelo"] == filtros["modelo"]]
+    if filtros.get("talla"):
+        df = df[df["talla"] == int(filtros["talla"])]
+    if filtros.get("tipo"):
+        df = df[df["tipo"] == filtros["tipo"]]
+    if filtros.get("estado"):
+        df = df[df["estado"] == filtros["estado"]]
     return df.copy()
 
 
@@ -399,9 +399,11 @@ def kpis(lineas, pedidos):
 
 # calcula todo con los mismos filtros
 
-def calcular_todo(resultado, **filtros):
+def calcular_todo(resultado, filtros=None):
+    if filtros is None:
+        filtros = {}
     t = resultado["tablas"]
-    lineas = filtrar(variables_linea(resultado["lineas"]), **filtros)
+    lineas = filtrar(variables_linea(resultado["lineas"]), filtros)
     if lineas.empty:
         return {"vacio": True, "lineas": lineas}
     pedidos = pedidos_unicos(lineas)

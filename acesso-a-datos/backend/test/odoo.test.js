@@ -114,7 +114,7 @@ test("confirmar pedido lo manda a odoo", async () => {
   assert.strictEqual(so.state, "sale");
   assert.strictEqual(so.order_line.length, 2);
   assert.strictEqual(so.order_line[0][2].product_id, 541);
-  assert.match(so.order_line[0][2].name, /SPEAKE Pulse Custom · Talla 41 · Colores: Negro/);
+  assert.match(so.order_line[0][2].name, /SPEAKE Pulse Custom - Talla 41 - Colores: Negro/);
   assert.strictEqual(odooFalso.clientes.filter((c) => c.email === "odoo1@example.com").length, 1);
   const lista = await api("/pedidos?cliente=Odoo", { token: comercial });
   assert.strictEqual(lista.datos.filas.find((p) => p.referencia === ref).odoo.pedido_odoo, so.name);
@@ -169,6 +169,6 @@ test("pedido con color de catalogo", async () => {
   confirmados.push(ref);
   assert.strictEqual(conf.datos.odoo.estado, "enviado");
   const linea = odooFalso.pedidos.find((p) => p.client_order_ref === ref).order_line[0][2];
-  assert.strictEqual(linea.name, "SPEAKE Pulse · Talla 42 · Color: Negro / Naranja");
+  assert.strictEqual(linea.name, "SPEAKE Pulse - Talla 42 - Color: Negro / Naranja");
   assert.strictEqual(linea.price_unit, 109);
 });

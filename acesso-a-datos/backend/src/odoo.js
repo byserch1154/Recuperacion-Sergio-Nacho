@@ -66,7 +66,7 @@ async function varianteOdoo(producto, talla) {
     ["product_template_attribute_value_ids.name", "=", String(talla)],
   ]);
   if (!v) {
-    throw new Error(`En Odoo no existe «${producto}» talla ${talla} (carga antes los productos en Odoo)`);
+    throw new Error(`En Odoo no existe "${producto}" talla ${talla} (carga antes los productos en Odoo)`);
   }
   return v.id;
 }
@@ -79,10 +79,10 @@ async function enviarPedido(pedido) {
   const lineas = [];
   for (const l of pedido.lineas) {
     const producto = l.personalizacion ? l.modelo + " Custom" : l.modelo;
-    let descripcion = `${producto} · Talla ${l.talla}`;
-    if (l.personalizacion) descripcion += ` · Colores: ${l.personalizacion}`;
-    else if (l.colorCatalogo) descripcion += ` · Color: ${l.colorCatalogo}`;
-    if (l.texto) descripcion += ` · Texto: ${l.texto}`;
+    let descripcion = `${producto} - Talla ${l.talla}`;
+    if (l.personalizacion) descripcion += ` - Colores: ${l.personalizacion}`;
+    else if (l.colorCatalogo) descripcion += ` - Color: ${l.colorCatalogo}`;
+    if (l.texto) descripcion += ` - Texto: ${l.texto}`;
     lineas.push([0, 0, {
       product_id: await varianteOdoo(producto, l.talla),
       product_uom_qty: l.cantidad,

@@ -77,7 +77,7 @@ function leerFiltros(q) {
     desde: esFecha(q.desde || "") ? q.desde : null,
     hasta: esFecha(q.hasta || "") ? q.hasta : null,
   };
-  if (f.desde && f.hasta && f.desde > f.hasta) throw errorPublico("La fecha «desde» es posterior a «hasta».");
+  if (f.desde && f.hasta && f.desde > f.hasta) throw errorPublico("La fecha desde es posterior a hasta.");
   return f;
 }
 
@@ -181,7 +181,7 @@ router.post("/pedidos", async (req, res) => {
       [idCliente, custom ? "custom" : "estandar", req.sesion.id]);
     for (const l of lineas) {
       const m = await db.query("SELECT id_modelo, precio_base::float AS precio_base FROM modelos WHERE codigo = $1", [l.modelo]);
-      if (!m.rows.length) throw errorPublico(`Modelo «${l.modelo}» inexistente.`);
+      if (!m.rows.length) throw errorPublico(`Modelo "${l.modelo}" inexistente.`);
       if (!Number.isInteger(Number(l.cantidad)) || Number(l.cantidad) <= 0) throw errorPublico(`Cantidad no válida en la talla ${l.talla}.`);
       if (!Number.isInteger(Number(l.talla))) throw errorPublico(`Talla no válida: ${l.talla}.`);
       const c = l.colores || {};

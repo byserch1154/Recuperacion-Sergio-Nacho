@@ -1,16 +1,6 @@
-/* =============================================================
-   SPEAKE · HOJA DE ESTILOS ÚNICA
-   -------------------------------------------------------------
-   La usan todas las páginas de la web. Orden:
-     1. Configuración general y componentes comunes
-     2. Header y footer compartidos (sf-layout.js)
-     3. Reglas propias de cada página (contacto, personaliza, producto),
-        limitadas con la clase del <body> para que no se pisen entre sí
-============================================================= */
+/* estilos de la web */
 
-/* =========================
-   CONFIGURACIÓN GENERAL
-========================= */
+/* configuración general */
 
 :root {
   --fondo: #080a0e;
@@ -72,9 +62,7 @@ a {
   margin-bottom: 18px;
 }
 
-/* =========================
-   CABECERA
-========================= */
+/* cabecera */
 
 .cabecera {
   min-height: 82px;
@@ -172,9 +160,7 @@ a {
   border-radius: 4px;
 }
 
-/* =========================
-   PORTADA
-========================= */
+/* portada */
 
 .hero {
   min-height: 620px;
@@ -328,9 +314,7 @@ a {
   pointer-events: none;
 }
 
-/* =========================
-   FRANJA
-========================= */
+/* franja */
 
 .franja {
   min-height: 66px;
@@ -351,9 +335,7 @@ a {
   font-size: 1.1rem;
 }
 
-/* =========================
-   ENCABEZADOS
-========================= */
+/* encabezados */
 
 .encabezado-seccion {
   display: flex;
@@ -377,9 +359,7 @@ a {
   font-size: 0.85rem;
 }
 
-/* =========================
-   PRODUCTOS DESTACADOS
-========================= */
+/* productos destacados */
 
 .destacados {
   background: #0c0f14;
@@ -473,9 +453,7 @@ a {
   font-size: 0.75rem;
 }
 
-/* =========================
-   PERSONALIZACIÓN
-========================= */
+/* personalización */
 
 .personalizacion {
   padding: 100px 7%;
@@ -538,9 +516,7 @@ a {
   margin-right: 10px;
 }
 
-/* =========================
-   CATÁLOGO COMPLEMENTARIO
-========================= */
+/* catálogo complementario */
 
 .catalogo {
   background: #0c0f14;
@@ -623,9 +599,7 @@ a {
   font-size: 1rem;
 }
 
-/* =========================
-   LLAMADA FINAL
-========================= */
+/* llamada final */
 
 .llamada {
   padding: 95px 7%;
@@ -648,9 +622,7 @@ a {
   margin-bottom: 15px;
 }
 
-/* =========================
-   PIE DE PÁGINA
-========================= */
+/* pie de página */
 
 .pie {
   padding: 30px 7%;
@@ -676,9 +648,7 @@ a {
   font-size: 0.72rem;
 }
 
-/* =========================
-   DISEÑO RESPONSIVE
-========================= */
+/* diseño responsive */
 
 @media (max-width: 950px) {
   .cabecera {
@@ -872,12 +842,7 @@ a {
   color: var(--azul);
 }
 
-/* =============================================================
-   SPEAKE · HEADER Y FOOTER COMPARTIDOS (los crea js/sf-layout.js)
-   -------------------------------------------------------------
-   Usa sus propias variables (--sf-*) para que la cabecera y el pie
-   se vean igual en todas las páginas.
-============================================================= */
+/* cabecera y pie de todas las paginas */
 
 :root {
   --sf-bg: #080a0e;
@@ -896,7 +861,7 @@ a {
   --sf-bp: 860px; /* solo informativo: el JS usa 860 */
 }
 
-/* ---------- Estructura de página: footer siempre abajo ---------- */
+/* estructura de página: footer siempre abajo */
 body.sf-body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -911,7 +876,7 @@ body.sf-body > main {
   width: 100%;
 }
 
-/* ---------- Saltar al contenido ---------- */
+/* saltar al contenido */
 .sf-skip {
   position: absolute;
   left: 16px;
@@ -929,9 +894,7 @@ body.sf-body > main {
   top: 12px;
 }
 
-/* =============================================================
-   LOGO (compartido por header y footer)
-============================================================= */
+/* logo */
 .sf-logo {
   display: inline-flex;
   align-items: center;
@@ -947,9 +910,7 @@ body.sf-body > main {
   opacity: 0.9;
 }
 
-/* =============================================================
-   HEADER
-============================================================= */
+/* header */
 .sf-header {
   position: sticky;
   top: 0;
@@ -1023,7 +984,7 @@ body.sf-body > main {
   border-color: var(--sf-accent);
 }
 
-/* ---------- Botón hamburguesa (solo móvil) ---------- */
+/* botón hamburguesa (solo móvil) */
 .sf-menu-check {
   display: none;
 }
@@ -1115,9 +1076,7 @@ body.sf-body > main {
   }
 }
 
-/* =============================================================
-   FOOTER
-============================================================= */
+/* footer */
 .sf-footer {
   flex: 0 0 auto;
   padding: 30px var(--sf-pad-x);
@@ -1166,7 +1125,7 @@ body.sf-body > main {
   }
 }
 
-/* ---------- Foco visible y movimiento reducido ---------- */
+/* foco visible y movimiento reducido */
 .sf-header a:focus-visible,
 .sf-header button:focus-visible,
 .sf-footer a:focus-visible {
@@ -1184,9 +1143,7 @@ body.sf-body > main {
   }
 }
 
-/* =============================================================
-   PÁGINA: contacto.html  (reglas solo para body.pagina-contacto)
-============================================================= */
+/* pagina contacto.html */
 .pagina-contacto .contacto {
   padding: 70px 7%;
   display: grid;
@@ -1317,9 +1274,7 @@ body.sf-body > main {
   }
 }
 
-/* =============================================================
-   PÁGINA: personaliza.html  (reglas solo para body.pagina-personaliza)
-============================================================= */
+/* pagina personaliza.html */
 .pagina-personaliza .configurador {
   padding: 65px 7%;
   display: grid;
@@ -1631,9 +1586,7 @@ body.sf-body > main {
   }
 }
 
-/* =============================================================
-   PÁGINA: producto.html  (reglas solo para body.pagina-producto)
-============================================================= */
+/* pagina producto.html */
 .pagina-producto .detalle-producto {
   padding: 75px 7%;
   display: grid;
@@ -1707,9 +1660,7 @@ body.sf-body > main {
   }
 }
 
-/* =============================================================
-   UTILIDADES
-============================================================= */
+/* utilidades */
 [hidden],
 .oculto {
   display: none !important;

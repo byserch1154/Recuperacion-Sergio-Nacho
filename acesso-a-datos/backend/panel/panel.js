@@ -92,7 +92,7 @@
 
   async function iniciarApp(info) {
     permisos = info.permisos || {};
-    $("quien").textContent = info.usuario + " · " + info.rol;
+    $("quien").textContent = info.usuario + " - " + info.rol;
     $("vista-login").hidden = true;
     $("vista-app").hidden = false;
     $("sesion-info").hidden = false;
@@ -154,7 +154,7 @@
 
   async function buscar(limpiar) {
     const tbody = $("tabla-pedidos").querySelector("tbody");
-    vaciar(tbody, 8, "Consultando…");
+    vaciar(tbody, 8, "Consultando...");
     $("info-pedidos").textContent = "";
     try {
       const f = filtros();
@@ -181,7 +181,7 @@
         tbody.appendChild(tr);
       });
       const n = r.filas.length;
-      $("info-pedidos").textContent = n + (n === 1 ? " pedido" : " pedidos") + " · consultado " + new Date(r.consultado).toLocaleTimeString("es-ES");
+      $("info-pedidos").textContent = n + (n === 1 ? " pedido" : " pedidos") + " - consultado " + new Date(r.consultado).toLocaleTimeString("es-ES");
     } catch (err) {
       vaciar(tbody, 8, "");
       mensaje(err.message, "err");
@@ -189,7 +189,7 @@
   }
 
   function textoOdoo(o) {
-    if (!o) return "—";
+    if (!o) return "-";
     return o.estado === "enviado" ? o.pedido_odoo : "error";
   }
 
@@ -197,25 +197,25 @@
     try {
       const p = await api("/pedidos/" + encodeURIComponent(ref));
       pedidoAbierto = p;
-      $("d-titulo").textContent = p.referencia + " · " + p.cliente;
+      $("d-titulo").textContent = p.referencia + " - " + p.cliente;
       let pares = 0;
       for (const l of p.lineas) {
         pares += l.cantidad;
       }
-      $("d-resumen").textContent = "Fecha " + p.fecha + " · Estado " + p.estado + " · Tipo " + p.tipo + " · Total " + euros(p.total) +
-        " · " + pares + " pares";
+      $("d-resumen").textContent = "Fecha " + p.fecha + " - Estado " + p.estado + " - Tipo " + p.tipo + " - Total " + euros(p.total) +
+        " - " + pares + " pares";
       const tb = $("d-lineas").querySelector("tbody");
       vaciar(tb, 6, p.lineas.length ? "" : "Sin líneas");
       p.lineas.forEach((l) => {
         const tr = document.createElement("tr");
         celda(tr, l.modelo); celda(tr, l.talla, "num"); celda(tr, l.cantidad, "num");
-        celda(tr, euros(l.precio_unitario), "num"); celda(tr, l.personalizacion || "—"); celda(tr, l.texto_suela || "");
+        celda(tr, euros(l.precio_unitario), "num"); celda(tr, l.personalizacion || "-"); celda(tr, l.texto_suela || "");
         tb.appendChild(tr);
       });
       const o = p.odoo;
       $("d-odoo").textContent = !o ? "Odoo: todavía no enviado (se envía al confirmar)."
         : o.estado === "enviado" ? "Odoo: pedido de venta " + o.pedido_odoo + " (" + o.mensaje + ")."
-        : "Odoo: no se pudo enviar · " + o.mensaje;
+        : "Odoo: no se pudo enviar - " + o.mensaje;
       $("d-odoo-btn").hidden = !(odooActivo && ["confirmado", "entregado"].includes(p.estado) && !(o && o.estado === "enviado"));
       const validas = { pendiente: ["confirmado", "cancelado"], confirmado: ["entregado", "cancelado"] }[p.estado] || [];
       document.querySelectorAll("#detalle [data-estado]").forEach((b) => { b.disabled = !validas.includes(b.dataset.estado); });
@@ -341,7 +341,7 @@
         const st = document.createElement("strong"); st.textContent = v;
         d.append(s, st); k.appendChild(d);
       });
-      $("regla-ventas").textContent = r.regla_ventas + ". «Pares solicitados» = pares de todos los pedidos no cancelados.";
+      $("regla-ventas").textContent = r.regla_ventas + ". Pares solicitados = pares de todos los pedidos no cancelados.";
       const tb = $("t-modelos").querySelector("tbody");
       vaciar(tb, 4);
       r.modelos.forEach((m) => { const tr = document.createElement("tr"); celda(tr, m.modelo); celda(tr, m.pedidos, "num"); celda(tr, m.pares, "num"); celda(tr, euros(m.importe), "num"); tb.appendChild(tr); });
@@ -383,7 +383,7 @@
         const tr = document.createElement("tr");
         celda(tr, ev.id_evento); celda(tr, new Date(ev.fecha).toLocaleString("es-ES")); celda(tr, ev.tabla); celda(tr, ev.operacion);
         celda(tr, ev.id_registro); celda(tr, ev.usuario);
-        const td = celda(tr, ev.resumen.length > 110 ? ev.resumen.slice(0, 110) + "…" : ev.resumen);
+        const td = celda(tr, ev.resumen.length > 110 ? ev.resumen.slice(0, 110) + "..." : ev.resumen);
         td.title = ev.resumen; td.style.whiteSpace = "normal";
         tb.appendChild(tr);
       });

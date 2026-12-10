@@ -70,7 +70,7 @@ def main():
         print(res["calidad"].to_string(index=False))
         return 0
 
-    t = analiticas.calcular_todo(res, **filtros)
+    t = analiticas.calcular_todo(res, filtros)
     if t["vacio"]:
         print("No hay datos con esos filtros")
         return 0
