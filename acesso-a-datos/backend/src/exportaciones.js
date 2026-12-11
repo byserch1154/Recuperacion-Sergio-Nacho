@@ -60,13 +60,20 @@ const CONTRATO = [
 ];
 
 async function exportarContrato(cliente) {
+  // primero se hacen todas las consultas y luego se escriben los ficheros
   const resultados = [];
-  for (const [fichero, sql] of CONTRATO) {
-    const r = await cliente.query(sql);
-    resultados.push([fichero, aCsv(r.fields.map((f) => f.name), r.rows), r.rowCount]);
+  for (const consulta of CONTRATO) {
+    const fichero = consulta[0];
+    const r = await cliente.query(consulta[1]);
+    const columnas = r.fields.map((f) => f.name);
+    resultados.push({ fichero: fichero, csv: aCsv(columnas, r.rows), filas: r.rowCount });
   }
-  for (const [fichero, csv] of resultados) escribirSeguro(path.join(exportDir, fichero), csv);
-  return resultados.map(([fichero, , filas]) => ({ fichero, filas }));
+  const salida = [];
+  for (const x of resultados) {
+    escribirSeguro(path.join(exportDir, x.fichero), x.csv);
+    salida.push({ fichero: x.fichero, filas: x.filas });
+  }
+  return salida;
 }
 
 async function exportarUsuariosJson(cliente) {

@@ -19,7 +19,11 @@
     m.className = "msg global " + (tipo || "");
   }
 
-  async function api(ruta, opciones = {}) {
+  // llamadas a la api con el token
+  async function api(ruta, opciones) {
+    if (!opciones) {
+      opciones = {};
+    }
     const cab = { "Content-Type": "application/json" };
     if (token) cab.Authorization = "Bearer " + token;
     let resp;
@@ -66,6 +70,7 @@
     });
   }
 
+  // login
   async function entrar(e) {
     e.preventDefault();
     $("login-msg").textContent = "";
@@ -118,6 +123,7 @@
     }
   }
 
+  // pestañas
   function cambiarTab(nombre) {
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === nombre));
     document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== "tab-" + nombre; });
@@ -152,6 +158,7 @@
     return partes.join("&");
   }
 
+  // buscar pedidos
   async function buscar(limpiar) {
     const tbody = $("tabla-pedidos").querySelector("tbody");
     vaciar(tbody, 8, "Consultando...");
@@ -193,6 +200,7 @@
     return o.estado === "enviado" ? o.pedido_odoo : "error";
   }
 
+  // detalle de un pedido
   async function abrirPedido(ref) {
     try {
       const p = await api("/pedidos/" + encodeURIComponent(ref));
@@ -279,6 +287,7 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
+  // nuevo pedido
   function construirNuevo() {
     const t = $("n-tallas");
     TALLAS.forEach((n) => {
@@ -327,6 +336,7 @@
     } catch (err) { mensaje(err.message, "err"); }
   }
 
+  // indicadores
   async function cargarIndicadores() {
     try {
       const r = await api("/indicadores");
@@ -374,6 +384,7 @@
     } catch (err) { vaciar(tb, 3); mensaje(err.message, "err"); }
   }
 
+  // auditoria
   async function cargarAuditoria() {
     const tb = $("t-auditoria").querySelector("tbody");
     try {
@@ -390,6 +401,7 @@
     } catch (err) { vaciar(tb, 7); mensaje(err.message, "err"); }
   }
 
+  // usuarios
   async function cargarUsuarios() {
     const tb = $("t-usuarios").querySelector("tbody");
     try {

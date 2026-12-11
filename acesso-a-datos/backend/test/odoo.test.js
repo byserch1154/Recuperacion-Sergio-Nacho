@@ -7,13 +7,26 @@ const odooFalso = { pedidos: [], clientes: [], caido: false };
 
 function responder(params) {
   if (params.service === "common") return 7;
-  const [, , , modelo, metodo, args, kw] = params.args;
-  const dom = Array.isArray(args[0]) ? Object.fromEntries(args[0].filter(Array.isArray).map((d) => [d[0], d[2]])) : {};
+  const modelo = params.args[3];
+  const metodo = params.args[4];
+  const args = params.args[5];
+  const kw = params.args[6];
+  // filtros de busqueda de odoo a un objeto
+  const dom = {};
+  if (Array.isArray(args[0])) {
+    for (const d of args[0]) {
+      if (Array.isArray(d)) {
+        dom[d[0]] = d[2];
+      }
+    }
+  }
   if (modelo === "res.partner" && metodo === "search_read") {
     return odooFalso.clientes.filter((c) => c.email === dom.email).slice(0, 1);
   }
   if (modelo === "res.partner" && metodo === "create") {
-    odooFalso.clientes.push({ id: 100 + odooFalso.clientes.length, ...args[0] });
+    const cliente = args[0];
+    cliente.id = 100 + odooFalso.clientes.length;
+    odooFalso.clientes.push(cliente);
     return 100 + odooFalso.clientes.length - 1;
   }
   if (modelo === "product.product") {
@@ -24,7 +37,11 @@ function responder(params) {
   }
   if (modelo === "sale.order" && metodo === "create") {
     const id = 900 + odooFalso.pedidos.length;
-    odooFalso.pedidos.push({ id, name: "S" + String(id).padStart(5, "0"), state: "draft", ...args[0] });
+    const pedido = args[0];
+    pedido.id = id;
+    pedido.name = "S" + String(id).padStart(5, "0");
+    pedido.state = "draft";
+    odooFalso.pedidos.push(pedido);
     return id;
   }
   if (modelo === "sale.order" && metodo === "action_confirm") {

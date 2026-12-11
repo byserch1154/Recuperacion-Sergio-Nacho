@@ -31,7 +31,8 @@ let resumenBase = "";
 function construirModelos() {
   const contenedor = $("modelos");
   contenedor.replaceChildren();
-  for (const [clave, modelo] of Object.entries(modelos)) {
+  for (const clave in modelos) {
+    const modelo = modelos[clave];
     const etiqueta = document.createElement("label");
     etiqueta.className = "modelo-op";
     const radio = document.createElement("input");
@@ -226,25 +227,26 @@ async function arrancar() {
     apiSpeake.pedir("/colores"),
   ]);
   opciones = listaOpciones;
-  partesVisibles = [...opciones.partes, PARTE_ACENTO];
-  modelos = Object.fromEntries(
-    catalogo.modelos.map((modelo) => {
-      const primero = (colores.colores[modelo.codigo] || [])[0] || {};
-      return [modelo.codigo, {
-        nombre: modelo.nombre,
-        cat: modelo.categoria.toUpperCase(),
-        base: {
-          cuerpo: primero.cuerpo || "Negro",
-          franja: primero.franja || "Negro",
-          puntera: primero.puntera || "Negro",
-          talon: primero.talon || "Negro",
-          suela: primero.suela || "Blanco",
-          cordones: primero.cordones || "Negro",
-          acento: primero.acento || "Azul eléctrico",
-        },
-      }];
-    })
-  );
+  partesVisibles = opciones.partes.concat([PARTE_ACENTO]);
+  // cada modelo con sus colores de serie
+  modelos = {};
+  for (const modelo of catalogo.modelos) {
+    const lista = colores.colores[modelo.codigo] || [];
+    const primero = lista[0] || {};
+    modelos[modelo.codigo] = {
+      nombre: modelo.nombre,
+      cat: modelo.categoria.toUpperCase(),
+      base: {
+        cuerpo: primero.cuerpo || "Negro",
+        franja: primero.franja || "Negro",
+        puntera: primero.puntera || "Negro",
+        talon: primero.talon || "Negro",
+        suela: primero.suela || "Blanco",
+        cordones: primero.cordones || "Negro",
+        acento: primero.acento || "Azul eléctrico",
+      },
+    };
+  }
 
   construirModelos();
   construirPartes();

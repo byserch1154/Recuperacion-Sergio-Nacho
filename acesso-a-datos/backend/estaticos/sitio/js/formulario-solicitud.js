@@ -35,12 +35,25 @@ function construirTallas(tallas) {
   }
 }
 
-const leerTallas = () =>
-  [...document.querySelectorAll("#tallas input")]
-    .map((campo) => ({ talla: Number(campo.dataset.talla), cantidad: parseInt(campo.value, 10) || 0 }))
-    .filter((linea) => linea.cantidad > 0);
+// tallas con cantidad mayor que 0
+function leerTallas() {
+  const lineas = [];
+  for (const campo of document.querySelectorAll("#tallas input")) {
+    const cantidad = parseInt(campo.value, 10) || 0;
+    if (cantidad > 0) {
+      lineas.push({ talla: Number(campo.dataset.talla), cantidad: cantidad });
+    }
+  }
+  return lineas;
+}
 
-const totalPares = () => leerTallas().reduce((suma, linea) => suma + linea.cantidad, 0);
+function totalPares() {
+  let suma = 0;
+  for (const linea of leerTallas()) {
+    suma += linea.cantidad;
+  }
+  return suma;
+}
 
 $("tallas").addEventListener("input", () => {
   $("total-pares").textContent = "Total: " + totalPares() + " pares";

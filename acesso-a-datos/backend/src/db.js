@@ -5,7 +5,8 @@ const pool = new Pool({ max: 10, idleTimeoutMillis: 30000 });
 
 require("pg").types.setTypeParser(1082, (v) => v);
 
-async function comoUsuario(idUsuario, fn, { instantanea = false } = {}) {
+// abre una transaccion con el usuario, ejecuta fn y hace commit o rollback
+async function comoUsuario(idUsuario, fn, instantanea) {
   const cliente = await pool.connect();
   try {
     if (instantanea) {

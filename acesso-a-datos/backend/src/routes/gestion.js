@@ -9,10 +9,17 @@ const odoo = require("../odoo");
 
 const router = express.Router();
 
-async function operar(req, res, accion, fn, { detalle, instantanea } = {}) {
+// ejecuta una operacion del panel y la apunta en el log
+async function operar(req, res, accion, fn, opciones) {
   const s = req.sesion;
+  let detalle = "";
+  let instantanea = false;
+  if (opciones) {
+    detalle = opciones.detalle;
+    instantanea = opciones.instantanea;
+  }
   try {
-    const salida = await comoUsuario(s.id, fn, { instantanea });
+    const salida = await comoUsuario(s.id, fn, instantanea);
     let info = detalle || "";
     if (typeof detalle === "function") {
       info = detalle(salida);
@@ -35,6 +42,7 @@ async function operar(req, res, accion, fn, { detalle, instantanea } = {}) {
   }
 }
 
+// login y sesion
 router.post("/login", async (req, res) => {
   const { usuario, password } = req.body || {};
   try {
@@ -69,6 +77,7 @@ router.get("/me", async (req, res) => {
 const ESTADOS = ["pendiente", "confirmado", "entregado", "cancelado"];
 const esFecha = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
+// filtros de la busqueda de pedidos
 function leerFiltros(q) {
   const f = {
     cliente: (q.cliente || "").trim() || null,
@@ -99,6 +108,7 @@ const SQL_BUSCAR = `
    ORDER BY p.fecha DESC, p.referencia`;
 const paramsBuscar = (f) => [f.cliente, f.modelo, f.estado, f.desde, f.hasta];
 
+// pedidos
 router.get("/pedidos", async (req, res) => {
   let f;
   try { f = leerFiltros(req.query); } catch (e) { return res.status(400).json({ error: e.message }); }
@@ -223,6 +233,7 @@ router.patch("/pedidos/:ref/estado", async (req, res) => {
   res.json(out);
 });
 
+// odoo
 router.post("/pedidos/:ref/odoo", async (req, res) => {
   if (!odoo.activo()) return res.status(400).json({ error: "La integración con Odoo no está configurada en .env." });
   const r = await enviarAOdoo(req, String(req.params.ref).toUpperCase());
@@ -312,6 +323,7 @@ async function enviarAOdoo(req, ref) {
   return resultado;
 }
 
+// clientes, indicadores y stock bajo
 router.get("/clientes", async (req, res) => {
   const out = await operar(req, res, "listar_clientes", async (db) => {
     await db.query("SELECT comprobar_permiso('consultar_pedidos')");
@@ -376,6 +388,7 @@ router.get("/stock-bajo", async (req, res) => {
   }
 });
 
+// auditoria
 router.get("/auditoria", async (req, res) => {
   const limite = Math.min(500, Math.max(1, parseInt(req.query.limite, 10) || 50));
   const out = await operar(req, res, "ver_auditoria", async (db) => {
@@ -390,6 +403,7 @@ router.get("/auditoria", async (req, res) => {
   if (out) res.json(out);
 });
 
+// usuarios y json
 router.get("/usuarios", async (req, res) => {
   const out = await operar(req, res, "listar_usuarios", async (db) => {
     await db.query("SELECT comprobar_permiso('gestionar_usuarios')");
@@ -460,6 +474,7 @@ router.post("/usuarios/exportar-json", async (req, res) => {
   }
 });
 
+// csv para python y psp
 router.post("/exportar-contrato", async (req, res) => {
   const out = await operar(req, res, "exportar_contrato_csv", async (db) => {
     await db.query("SELECT comprobar_permiso('consultar_pedidos')");

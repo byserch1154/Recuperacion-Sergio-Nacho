@@ -21,6 +21,7 @@ async function usuarioWeb() {
   return idWeb;
 }
 
+// catalogo para la web
 router.get("/modelos", async (req, res) => {
   try {
     const r = await consulta(
@@ -117,6 +118,7 @@ router.post("/presupuesto", async (req, res) => {
   }
 });
 
+// comprobar los datos del formulario
 function validarSolicitud(b) {
   const errores = [];
   const nombre = String(b.nombre || "").trim();
@@ -159,6 +161,7 @@ function validarSolicitud(b) {
   return { nombre, email, telefono: String(b.telefono || "").trim(), tipo, modelo, tallas, colores, colorCatalogo, texto: texto || null };
 }
 
+// pedido desde la web
 router.post("/solicitudes", async (req, res) => {
   let datos;
   try {
