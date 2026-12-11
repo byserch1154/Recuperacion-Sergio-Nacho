@@ -14,14 +14,17 @@ function limpiar(v) {
   return String(v).replace(/[\r\n|]+/g, " ").trim();
 }
 
-function registrar({ usuario = "anonimo", rol = "-", accion, resultado, detalle = "" }) {
+// añade una linea al final del txt
+function registrar(datos) {
+  const usuario = datos.usuario || "anonimo";
+  const rol = datos.rol || "-";
   const linea = [
     new Date().toISOString(),
     "usuario=" + limpiar(usuario),
     "rol=" + limpiar(rol),
-    "accion=" + limpiar(accion),
-    "resultado=" + limpiar(resultado),
-    limpiar(detalle),
+    "accion=" + limpiar(datos.accion),
+    "resultado=" + limpiar(datos.resultado),
+    limpiar(datos.detalle),
   ].join(" | ");
   fs.appendFileSync(FICHERO, linea + "\n", { encoding: "utf8" });
 }

@@ -1,5 +1,5 @@
 # ejecución por consola
-# python main.py
+# py main.py
 
 import argparse
 from datetime import datetime

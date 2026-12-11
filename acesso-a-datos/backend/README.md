@@ -18,6 +18,12 @@ Crear la base speake_rec en pgAdmin y ejecutar los scripts de la carpeta base-de
 Copiar .env.example a .env y poner la contraseña de postgres.
 
 ```
+copy .env.example .env
+```
+
+Para que el boton Exportar CSV PSP/Python deje los csv en la carpeta de Python, poner en el .env EXPORT_DIR=../../python/entrada_acc.
+
+```
 npm install
 npm start
 ```
@@ -41,12 +47,14 @@ Usuarios del panel:
 
 ## Pruebas
 
-Con el servidor arrancado:
+Con el servidor arrancado, en otra terminal:
 
 ```
 npm test
 npm run test:odoo
 ```
+
+Las pruebas meten pedidos y usuarios de prueba en la base. Para volver a tener solo los datos de 02_datos hay que crear otra vez speake_rec con los scripts.
 
 ## Odoo
 

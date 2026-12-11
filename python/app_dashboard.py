@@ -1,5 +1,5 @@
 # dashboard
-# streamlit run app_dashboard.py
+# py -m streamlit run app_dashboard.py
 
 from datetime import datetime
 

@@ -1,5 +1,5 @@
 # datos sinteticos para el laboratorio
-# python generador_datos.py
+# py generador_datos.py
 
 import random
 import shutil
