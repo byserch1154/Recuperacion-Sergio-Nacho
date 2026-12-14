@@ -105,7 +105,7 @@ const SQL_BUSCAR = `
      AND ($4::date IS NULL OR p.fecha >= $4)
      AND ($5::date IS NULL OR p.fecha <= $5)
    GROUP BY p.id_pedido, c.nombre
-   ORDER BY p.fecha DESC, p.referencia`;
+    ORDER BY p.fecha DESC, p.id_pedido DESC`;
 const paramsBuscar = (f) => [f.cliente, f.modelo, f.estado, f.desde, f.hasta];
 
 // pedidos
