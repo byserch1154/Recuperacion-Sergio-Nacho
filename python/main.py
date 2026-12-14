@@ -13,6 +13,8 @@ import graficos
 import informes
 import pipeline
 
+EJECUCION = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
 
 def leer_argumentos():
     p = argparse.ArgumentParser(description="Análisis de datos de Sneaker Factory")
@@ -29,9 +31,11 @@ def leer_argumentos():
     return p.parse_args()
 
 
-def guardar_csv(df, carpeta, nombre, origen, indice=False):
+def guardar_csv(df, carpeta, nombre, origen, filtros, indice=False):
     df = df.copy()
     df["origen"] = origen
+    df["ejecucion"] = EJECUCION
+    df["filtros"] = str(filtros) if filtros else "ninguno"
     df.to_csv(carpeta / f"{nombre}.csv", index=indice, encoding="utf-8")
 
 
@@ -58,10 +62,10 @@ def main():
     print(f"Origen {origen} desde {entrada}")
     res = pipeline.procesar(entrada, origen)
 
-    guardar_csv(res["incidencias"], salida, "incidencias", origen)
+    guardar_csv(res["incidencias"], salida, "incidencias", origen, filtros)
     if "calidad" in res:
-        guardar_csv(res["calidad"], salida, "resumen_calidad", origen)
-        guardar_csv(res["manifiesto"], salida, "manifiesto", origen)
+        guardar_csv(res["calidad"], salida, "resumen_calidad", origen, filtros)
+        guardar_csv(res["manifiesto"], salida, "manifiesto", origen, filtros)
     print(f"Incidencias: {len(res['incidencias'])}")
     if not res["valido"]:
         print(f"ERROR: {res['error']}")
@@ -76,16 +80,16 @@ def main():
         return 0
 
     with open(salida / "linaje.txt", "w", encoding="utf-8") as f:
-        f.write(f"origen: {origen}\ncarpeta: {entrada}\nejecutado: {datetime.now():%Y-%m-%d %H:%M:%S}\n"
+        f.write(f"origen: {origen}\ncarpeta: {entrada}\nejecutado: {EJECUCION}\n"
                 f"filtros: {filtros or 'ninguno'}\n")
 
     if a.tarea in ["descriptivo", "todo", "informe"]:
         for nombre in ["pedidos_unicos", "kpis", "ventas_por_mes", "modelos_abc", "custom_vs_estandar",
                        "stock_cobertura", "anomalias", "margen", "reconciliacion", "demanda_modelo_mes",
                         "talla_mas_pedida", "estadisticos"]:
-            guardar_csv(t[nombre], salida, nombre, origen)
+            guardar_csv(t[nombre], salida, nombre, origen, filtros)
         for nombre in ["matriz_modelo_talla", "proporcion_talla", "matriz_modelo_mes", "cohortes"]:
-            guardar_csv(t[nombre], salida, nombre, origen, indice=True)
+            guardar_csv(t[nombre], salida, nombre, origen, filtros, indice=True)
 
         figuras = {
             "01_serie_mensual": graficos.serie_mensual(t["ventas_por_mes"], origen),
@@ -104,13 +108,13 @@ def main():
 
     k_info = ""
     if a.tarea in ["segmentacion", "todo", "informe"]:
-        guardar_csv(t["clientes_rfm"], salida, "clientes_rfm", origen)
+        guardar_csv(t["clientes_rfm"], salida, "clientes_rfm", origen, filtros)
         k, aviso = analiticas.kmeans_clientes(t["clientes_rfm"])
         if k is None:
             k_info = aviso
         else:
-            guardar_csv(k["pruebas_k"], salida, "kmeans_pruebas_k", origen)
-            guardar_csv(k["resumen"], salida, "kmeans_resumen", origen)
+            guardar_csv(k["pruebas_k"], salida, "kmeans_pruebas_k", origen, filtros)
+            guardar_csv(k["resumen"], salida, "kmeans_resumen", origen, filtros)
             k_info = f"KMeans con k={k['k']} (el que mejor silhouette da)."
         print(k_info)
 

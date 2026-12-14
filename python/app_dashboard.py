@@ -86,6 +86,10 @@ def descargar(df, nombre, quitar=()):
     for c in quitar:
         if c in datos.columns:
             datos = datos.drop(columns=c)
+    datos["origen"] = origen
+    datos["ejecucion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    usados = {k: v for k, v in filtros.items() if v}
+    datos["filtros"] = str(usados) if usados else "ninguno"
     st.download_button(f"Descargar {nombre}.csv", datos.to_csv(index=False).encode("utf-8"),
                        f"{nombre}_{origen.lower()}.csv", "text/csv", key=f"des_{nombre}")
 
