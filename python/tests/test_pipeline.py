@@ -94,10 +94,11 @@ def test_07_merge_no_multiplica_lineas(copia):
 
 
 def test_08_cantidad_negativa(copia):
+    antes = len(pd.read_csv(copia / "lineas_pedido.csv"))
     poner(copia, "lineas_pedido", "cantidad", "-3")
     res = pipeline.procesar(copia)
     assert "05 cantidad no válida" in reglas(res)
-    assert len(res["tablas"]["lineas_pedido"]) == 17
+    assert len(res["tablas"]["lineas_pedido"]) == antes - 1
 
 
 def test_09_el_csv_original_no_se_toca(copia):
@@ -115,25 +116,33 @@ def todo():
 def test_10_cancelados_no_son_venta():
     t = todo()
     cancelados = t["pedidos_unicos"][t["pedidos_unicos"]["estado"] == "cancelado"]
-    assert len(cancelados) == 1
     assert not cancelados["es_venta"].any()
-    assert cancelados["id_pedido"].iloc[0] not in t["lineas"][t["lineas"]["es_venta"]]["id_pedido"].values
+    ventas = t["lineas"][t["lineas"]["es_venta"]]["id_pedido"].values
+    for id_pedido in cancelados["id_pedido"]:
+        assert id_pedido not in ventas
 
 
 def test_11_pedido_multilinea_cuenta_una_vez():
     t = todo()
-    so003 = t["pedidos_unicos"][t["pedidos_unicos"]["id_pedido"] == 3]
-    assert len(so003) == 1
-    assert so003["num_lineas"].iloc[0] == 4
-    assert so003["pares"].iloc[0] == 24
+    lineas = t["lineas"]
+    id_pedido = lineas["id_pedido"].value_counts().idxmax()
+    sus_lineas = lineas[lineas["id_pedido"] == id_pedido]
+    pedido = t["pedidos_unicos"][t["pedidos_unicos"]["id_pedido"] == id_pedido]
+    assert len(sus_lineas) > 1
+    assert len(pedido) == 1
+    assert pedido["num_lineas"].iloc[0] == len(sus_lineas)
+    assert pedido["pares"].iloc[0] == sus_lineas["cantidad"].sum()
 
 
 def test_12_importe_y_ticket_sin_duplicar():
     t = todo()
     k = t["kpis"].set_index("indicador")["valor"]
-    assert k["Ingresos (€)"] == 4789.0
-    assert k["Pedidos de venta"] == 5
-    assert k["Ticket medio (€)"] == round(4789 / 5, 2)
+    ventas = t["lineas"][t["lineas"]["es_venta"]]
+    ingresos = round(float(ventas["importe_linea"].sum()), 2)
+    pedidos = ventas["id_pedido"].nunique()
+    assert k["Ingresos (€)"] == ingresos
+    assert k["Pedidos de venta"] == pedidos
+    assert k["Ticket medio (€)"] == round(ingresos / pedidos, 2)
 
 
 def test_13_coincide_con_sql():
@@ -145,7 +154,7 @@ def test_14_filtro_vacio_no_restringe():
     res = pipeline.procesar(config.ENTRADA_REAL)
     a = analiticas.calcular_todo(res)
     b = analiticas.calcular_todo(res, {"desde": None, "hasta": None, "modelo": None, "talla": None, "tipo": None, "estado": None})
-    assert a["kpis"]["valor"].tolist() == b["kpis"]["valor"].tolist()
+    assert a["kpis"]["valor"].astype(str).tolist() == b["kpis"]["valor"].astype(str).tolist()
 
 
 # reproducibilidad

@@ -82,7 +82,7 @@ def main():
     if a.tarea in ["descriptivo", "todo", "informe"]:
         for nombre in ["pedidos_unicos", "kpis", "ventas_por_mes", "modelos_abc", "custom_vs_estandar",
                        "stock_cobertura", "anomalias", "margen", "reconciliacion", "demanda_modelo_mes",
-                       "talla_mas_pedida"]:
+                        "talla_mas_pedida", "estadisticos"]:
             guardar_csv(t[nombre], salida, nombre, origen)
         for nombre in ["matriz_modelo_talla", "proporcion_talla", "matriz_modelo_mes", "cohortes"]:
             guardar_csv(t[nombre], salida, nombre, origen, indice=True)

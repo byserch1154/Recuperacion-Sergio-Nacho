@@ -295,6 +295,34 @@ def anomalias(pedidos):
     columnas = ["id_pedido", "fecha", "cliente", "tipo", "pares", "importe", "limite_superior", "atipico"]
     return ventas[columnas]
 
+# estadísticos descriptivos
+
+def estadisticos(pedidos):
+    ventas = pedidos[pedidos["es_venta"]]
+    grupos = [("todos", ventas),
+              ("custom", ventas[ventas["tipo"] == "custom"]),
+              ("estandar", ventas[ventas["tipo"] == "estandar"])]
+    filas = []
+    for grupo, df in grupos:
+        for variable in ["importe", "pares"]:
+            datos = df[variable]
+            if datos.empty:
+                continue
+            q1 = datos.quantile(0.25)
+            q3 = datos.quantile(0.75)
+            moda = None
+            if datos.duplicated().any():
+                moda = datos.mode().iloc[0]
+            desviacion = None
+            if len(datos) > 1:
+                desviacion = round(datos.std(), 2)
+            filas.append({"grupo": grupo, "variable": variable, "pedidos": len(datos),
+                          "media": round(datos.mean(), 2), "mediana": round(datos.median(), 2),
+                          "moda": moda, "desviacion": desviacion,
+                          "minimo": datos.min(), "p25": round(q1, 2), "p75": round(q3, 2),
+                          "maximo": datos.max(), "iqr": round(q3 - q1, 2)})
+    return pd.DataFrame(filas)
+
 
 # 11 margen
 
@@ -424,6 +452,7 @@ def calcular_todo(resultado, filtros=None):
         "stock_cobertura": stock_cobertura(lineas, t["stock"], t["modelos"]),
         "calidad": calidad(resultado),
         "anomalias": anomalias(pedidos),
+        "estadisticos": estadisticos(pedidos),
         "margen": margen(),
         "reconciliacion": reconciliacion(lineas, pedidos, resultado["reconciliacion_sql"]),
         "demanda_modelo_mes": demanda_modelo_mes(lineas),
